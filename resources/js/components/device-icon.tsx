@@ -28,10 +28,29 @@ export const deviceIconMap: Record<string, LucideIcon> = {
 };
 
 export function deviceTypeLabel(type: string) {
-    return type.replaceAll('_', ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+    return type
+        .replaceAll('_', ' ')
+        .replace(/\\b\\w/g, (letter) => letter.toUpperCase());
 }
 
-export function DeviceIcon({ type, size = 24, strokeWidth = 1.8, className }: { type: string; size?: number; strokeWidth?: number; className?: string }) {
+export function DeviceIcon({
+    type,
+    size = 24,
+    strokeWidth = 1.8,
+    className,
+}: {
+    type: string;
+    size?: number;
+    strokeWidth?: number;
+    className?: string;
+}) {
     const Icon = deviceIconMap[type] ?? Network;
-    return <Icon size={size} strokeWidth={strokeWidth} className={className} aria-hidden="true" />;
+    return (
+        <Icon
+            size={size}
+            strokeWidth={strokeWidth}
+            className={className}
+            aria-hidden="true"
+        />
+    );
 }

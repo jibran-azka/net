@@ -8,35 +8,61 @@ const labels: Record<Locale, string> = {
     id: 'Bahasa Indonesia',
 };
 
-export default function LanguageSelector({ compact = false }: { compact?: boolean }) {
+export default function LanguageSelector({
+    compact = false,
+}: {
+    compact?: boolean;
+}) {
     const { locale } = usePage().props;
+    const updateLocale = (value: Locale) =>
+        router.patch(
+            '/locale',
+            { locale: value },
+            {
+                preserveScroll: true,
+                preserveState: false,
+            },
+        );
+
+    if (compact) {
+        return (
+            <div
+                className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+                role="group"
+                aria-label="Language"
+            >
+                {(Object.keys(labels) as Locale[]).map((value) => (
+                    <button
+                        key={value}
+                        type="button"
+                        onClick={() => updateLocale(value)}
+                        className={`rounded-lg px-3 py-2 text-xs font-bold tracking-wide transition-all ${
+                            locale === value
+                                ? 'bg-slate-950 text-white shadow-sm'
+                                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                        }`}
+                        aria-pressed={locale === value}
+                    >
+                        {value.toUpperCase()}
+                    </button>
+                ))}
+            </div>
+        );
+    }
 
     return (
-        <label className={compact ? 'na-language' : 'flex items-center gap-3'}>
-            {!compact && <Languages className="size-5 text-blue-600" />}
+        <label className="flex items-center gap-3">
+            <Languages className="size-5 text-blue-600" />
             <span className="sr-only">Language</span>
             <select
                 value={locale}
-                onChange={(event) => router.patch('/locale', { locale: event.target.value }, {
-                    preserveScroll: true,
-                    preserveState: false,
-                })}
-                className={compact
-                    ? 'na-language-select'
-                    : 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700'}
-                style={compact ? {
-                    appearance: 'none',
-                    border: '1px solid #cbd7e6',
-                    borderRadius: '8px',
-                    background: '#fff',
-                    color: '#28415f',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    padding: '9px 10px',
-                } : undefined}
+                onChange={(event) => updateLocale(event.target.value as Locale)}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700"
             >
                 {(Object.keys(labels) as Locale[]).map((value) => (
-                    <option key={value} value={value}>{labels[value]}</option>
+                    <option key={value} value={value}>
+                        {labels[value]}
+                    </option>
                 ))}
             </select>
         </label>

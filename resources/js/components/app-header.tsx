@@ -1,5 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Activity, BookOpen, Folder, LayoutGrid, Menu, Network, Search } from 'lucide-react';
+import {
+    Activity,
+    BookOpen,
+    Folder,
+    LayoutGrid,
+    Menu,
+    Network,
+    Search,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';

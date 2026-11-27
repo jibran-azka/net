@@ -13,7 +13,14 @@ import {
     type Node,
     type NodeProps,
 } from '@xyflow/react';
-import { CheckCircle2, CircleAlert, CircleHelp, GitBranch, Plus, Search } from 'lucide-react';
+import {
+    CheckCircle2,
+    CircleAlert,
+    CircleHelp,
+    GitBranch,
+    Plus,
+    Search,
+} from 'lucide-react';
 import { DeviceIcon, deviceTypeLabel } from '@/components/device-icon';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import '@xyflow/react/dist/style.css';
@@ -56,7 +63,9 @@ type DeviceLink = {
 type DeviceNodeData = { device: Device };
 
 const monitoringStatus = (device: Device) =>
-    device.latest_monitoring_result?.status ?? 'unknown';
+    device.lifecycle_status === 'maintenance'
+        ? 'maintenance'
+        : (device.latest_monitoring_result?.status ?? 'unknown');
 const statusMeta = (status: string) =>
     status === 'online'
         ? {
@@ -70,6 +79,12 @@ const statusMeta = (status: string) =>
                 className: 'bg-rose-50 text-rose-700',
                 Icon: CircleAlert,
             }
+          : status === 'maintenance'
+            ? {
+                  label: 'Maintenance',
+                  className: 'bg-amber-50 text-amber-700',
+                  Icon: CircleHelp,
+              }
           : {
                 label: 'Not Monitored',
                 className: 'bg-slate-100 text-slate-600',
@@ -79,6 +94,12 @@ const linkEdge = (link: DeviceLink): Edge => ({
     id: String(link.id),
     source: String(link.source_interface.device.id),
     target: String(link.target_interface.device.id),
+    type: 'smoothstep',
+    animated: link.status === 'active',
+    className:
+        link.status === 'active'
+            ? 'topology-live-edge'
+            : 'topology-static-edge',
     label: `${link.source_interface.name} - ${link.target_interface.name}${link.label ? ` | ${link.label}` : ''}`,
     style: {
         stroke:
@@ -87,54 +108,45 @@ const linkEdge = (link: DeviceLink): Edge => ({
                 : link.status === 'inactive'
                   ? '#94a3b8'
                   : '#ca8a04',
+        strokeWidth: link.status === 'active' ? 2.5 : 2,
     },
     data: { linkId: link.id },
 });
 
-function DeviceNode({ data }: NodeProps<Node<DeviceNodeData>>) {
+function DeviceNode({ data, selected }: NodeProps<Node<DeviceNodeData>>) {
     const { device } = data;
-    const status = statusMeta(monitoringStatus(device));
-    const StatusIcon = status.Icon;
-    const primaryIp =
-        device.ip_addresses.find((ip) => ip.is_primary)?.address ??
-        device.ip_addresses[0]?.address;
+    const deviceStatus = monitoringStatus(device);
+    const statusDot =
+        deviceStatus === 'online'
+            ? 'bg-emerald-500'
+            : deviceStatus === 'offline'
+              ? 'bg-rose-500'
+              : deviceStatus === 'maintenance'
+                ? 'bg-amber-500'
+                : 'bg-slate-400';
+    const statusBorder =
+        deviceStatus === 'offline'
+            ? 'border-rose-300'
+            : deviceStatus === 'maintenance'
+              ? 'border-amber-300'
+              : 'border-slate-200';
     return (
-        <div className="relative min-w-56 rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_8px_24px_rgba(16,52,96,0.12)] transition-shadow hover:shadow-[0_12px_28px_rgba(16,52,96,0.18)]">
+        <div
+            className={`relative w-40 rounded-xl border bg-white px-3 py-2.5 shadow-[0_3px_8px_rgba(15,23,42,0.14)] transition-shadow hover:shadow-[0_7px_16px_rgba(15,23,42,0.16)] ${selected ? 'border-blue-500 ring-2 ring-blue-200' : statusBorder}`}
+        >
             <Handle type="target" position={Position.Top} />
-            <div className="flex items-start gap-3">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                    <DeviceIcon
-                        type={device.device_type}
-                        size={28}
-                        strokeWidth={1.7}
-                    />
-                </span>
-                <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-slate-800">
-                        {device.name}
-                    </p>
-                    <p className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-400 uppercase">
-                        {deviceTypeLabel(device.device_type)}
-                    </p>
-                </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                <p
-                    className="truncate text-[11px] text-slate-500"
-                    title={primaryIp ?? 'No primary IP'}
-                >
-                    {primaryIp ?? 'No primary IP'}
-                </p>
+            <div className="flex min-w-0 items-center gap-1.5">
                 <span
-                    className={
-                        'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ' +
-                        status.className
-                    }
-                >
-                    <StatusIcon size={11} />
-                    {status.label}
-                </span>
+                    className={`size-2 shrink-0 rounded-full ${statusDot}`}
+                    title={statusMeta(deviceStatus).label}
+                />
+                <p className="truncate font-mono text-[11px] font-bold text-slate-800">
+                    {device.name}
+                </p>
             </div>
+            <p className="mt-1 truncate text-[11px] text-slate-500">
+                {deviceTypeLabel(device.device_type)}
+            </p>
             <Handle type="source" position={Position.Bottom} />
         </div>
     );
@@ -621,14 +633,63 @@ function TopologyCanvas({
     return (
         <>
             <Head title="Network Topology" />
-            <main className="h-[calc(100vh-1rem)] min-h-150 bg-slate-50 p-4 text-slate-800 md:p-6">
+            <style>{`
+                @keyframes topologyPacketFlow { to { stroke-dashoffset: -28; } }
+                .topology-live-edge path {
+                    stroke: #2563eb !important;
+                    stroke-dasharray: 7 9;
+                    animation: topologyPacketFlow 1.1s linear infinite;
+                    filter: drop-shadow(0 0 3px rgba(37, 99, 235, .32));
+                }
+                .topology-live-edge .react-flow__edge-textbg { fill: #fff; }
+                .topology-live-edge .react-flow__edge-text { fill: #1d4ed8; font-weight: 600; }
+            `}</style>
+            <main className="min-h-screen bg-slate-50 p-4 text-slate-800 md:p-6 lg:h-[calc(100vh-1rem)] lg:min-h-150">
                 <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-700">Topoly NOC</p>
-                        <h1 className="mt-3 text-4xl leading-tight text-slate-900 md:text-5xl" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>Network <span className="italic text-blue-700">Topology</span></h1>
-                        <p className="mt-3 text-base italic text-slate-500" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>Visualize device relationships and manage physical network connections.</p>
+                        <p className="text-xs font-semibold tracking-[0.25em] text-slate-700 uppercase">
+                            Topoly NOC
+                        </p>
+                        <h1
+                            className="mt-3 text-4xl leading-tight text-slate-900 md:text-5xl"
+                            style={{
+                                fontFamily:
+                                    "'Playfair Display', Georgia, serif",
+                                fontWeight: 700,
+                            }}
+                        >
+                            Network{' '}
+                            <span className="text-blue-700 italic">
+                                Topology
+                            </span>
+                        </h1>
+                        <p
+                            className="mt-3 text-base text-slate-500 italic"
+                            style={{
+                                fontFamily:
+                                    "'Playfair Display', Georgia, serif",
+                            }}
+                        >
+                            Visualize device relationships and manage physical
+                            network connections.
+                        </p>
                     </div>
-                    <div className="flex items-center gap-3"><span className="hidden rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm sm:inline-flex"><GitBranch size={15} className="mr-2 text-blue-700" />{links.length} connection{links.length === 1 ? '' : 's'}</span><button className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-700/20 transition hover:bg-blue-800" onClick={newConnection}><Plus size={17} /> Add connection</button></div>
+                    <div className="flex items-center gap-3">
+                        <span className="hidden rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm sm:inline-flex">
+                            <GitBranch
+                                size={15}
+                                className="mr-2 text-blue-700"
+                            />
+                            {links.length} connection
+                            {links.length === 1 ? '' : 's'}
+                        </span>
+                        <button
+                            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-700/20 transition hover:bg-blue-800"
+                            onClick={newConnection}
+                        >
+                            <Plus size={17} /> Add connection
+                        </button>
+                    </div>
                 </div>
                 {devices.length === 0 ? (
                     <div className="rounded-xl border bg-white p-8 text-center shadow-sm">
@@ -641,17 +702,42 @@ function TopologyCanvas({
                         </Link>
                     </div>
                 ) : (
-                    <div className="grid h-[calc(100%-9rem)] grid-cols-1 gap-4 lg:grid-cols-[270px_1fr_310px]">
-                        <aside className="overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                            <div className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-full bg-blue-50 text-blue-700"><GitBranch size={17} /></span><div><h2 className="text-xl text-slate-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>Devices</h2><p className="text-[11px] text-slate-500">Drag onto the canvas</p></div></div>
-                            <div className="relative mt-4"><Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" /><input
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3 pl-9 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
-                                placeholder="Search devices"
-                                value={search}
-                                onChange={(event) =>
-                                    setSearch(event.target.value)
-                                }
-                            /></div>
+                    <div className="grid grid-cols-1 gap-4 lg:h-[calc(100%-9rem)] lg:grid-cols-[270px_1fr_310px]">
+                        <aside className="order-2 max-h-96 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:order-none lg:max-h-none">
+                            <div className="flex items-center gap-3">
+                                <span className="flex size-9 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+                                    <GitBranch size={17} />
+                                </span>
+                                <div>
+                                    <h2
+                                        className="text-xl text-slate-900"
+                                        style={{
+                                            fontFamily:
+                                                "'Playfair Display', Georgia, serif",
+                                            fontWeight: 700,
+                                        }}
+                                    >
+                                        Devices
+                                    </h2>
+                                    <p className="text-[11px] text-slate-500">
+                                        Drag onto the canvas
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="relative mt-4">
+                                <Search
+                                    size={15}
+                                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
+                                />
+                                <input
+                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3 pl-9 text-sm transition outline-none focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                                    placeholder="Search devices"
+                                    value={search}
+                                    onChange={(event) =>
+                                        setSearch(event.target.value)
+                                    }
+                                />
+                            </div>
                             {filtered.map((device) => (
                                 <button
                                     key={device.id}
@@ -702,7 +788,7 @@ function TopologyCanvas({
                             ))}
                         </aside>
                         <section
-                            className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm"
+                            className="relative order-1 h-[58svh] min-h-105 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm lg:order-none lg:h-auto"
                             onDragOver={(event) => event.preventDefault()}
                             onDrop={onDrop}
                         >
@@ -753,7 +839,7 @@ function TopologyCanvas({
                                 </p>
                             )}
                         </section>
-                        <aside className="max-h-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <aside className="order-3 max-h-96 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:order-none lg:max-h-full">
                             {selectedDevice ? (
                                 <DeviceDetailPanel
                                     device={selectedDevice}

@@ -1,5 +1,5 @@
-import { Head, router } from "@inertiajs/react";
-import { Bell, CheckCheck, CircleAlert } from "lucide-react";
+import { Head, router } from '@inertiajs/react';
+import { Bell, CheckCheck, CircleAlert } from 'lucide-react';
 type Notice = {
     id: string;
     alert_id?: number;
@@ -18,10 +18,10 @@ type Page = {
     links: { url: string | null; label: string; active: boolean }[];
 };
 const pageLabel = (label: string) =>
-    label.includes("Previous")
-        ? "‹ Previous"
-        : label.includes("Next")
-          ? "Next ›"
+    label.includes('Previous')
+        ? '‹ Previous'
+        : label.includes('Next')
+          ? 'Next ›'
           : label;
 export default function Notifications({
     notifications,
@@ -29,13 +29,13 @@ export default function Notifications({
     unreadCount,
 }: {
     notifications: Page;
-    filter: "all" | "unread";
+    filter: 'all' | 'unread';
     unreadCount: number;
 }) {
     const date = (v: string) => new Date(v).toLocaleString();
     const read = (n: Notice) =>
         router.patch(
-            "/notifications/" + n.id + "/read",
+            '/notifications/' + n.id + '/read',
             {},
             { preserveScroll: true },
         );
@@ -60,7 +60,7 @@ export default function Notifications({
                     <button
                         onClick={() =>
                             router.patch(
-                                "/notifications/read-all",
+                                '/notifications/read-all',
                                 {},
                                 { preserveScroll: true },
                             )
@@ -73,20 +73,25 @@ export default function Notifications({
                 </header>
                 <div className="mb-4 flex items-center gap-2">
                     {[
-                        { value: "all", label: "All" },
-                        { value: "unread", label: `Unread${unreadCount ? ` (${unreadCount})` : ""}` },
+                        { value: 'all', label: 'All' },
+                        {
+                            value: 'unread',
+                            label: `Unread${unreadCount ? ` (${unreadCount})` : ''}`,
+                        },
                     ].map((item) => (
                         <button
                             key={item.value}
                             type="button"
                             onClick={() =>
-                                router.get("/notifications", { filter: item.value })
+                                router.get('/notifications', {
+                                    filter: item.value,
+                                })
                             }
                             className={
-                                "rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors " +
+                                'rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ' +
                                 (filter === item.value
-                                    ? "bg-blue-700 text-white"
-                                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
+                                    ? 'bg-blue-700 text-white'
+                                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50')
                             }
                         >
                             {item.label}
@@ -100,8 +105,8 @@ export default function Notifications({
                                 key={n.id}
                                 onClick={() => read(n)}
                                 className={
-                                    "flex w-full gap-3 border-b border-slate-100 p-5 text-left hover:bg-blue-50/50 " +
-                                    (!n.read_at ? "bg-blue-50/30" : "")
+                                    'flex w-full gap-3 border-b border-slate-100 p-5 text-left hover:bg-blue-50/50 ' +
+                                    (!n.read_at ? 'bg-blue-50/30' : '')
                                 }
                             >
                                 <span className="rounded-xl bg-red-100 p-2 text-red-600">
@@ -109,14 +114,14 @@ export default function Notifications({
                                 </span>
                                 <span className="min-w-0 flex-1">
                                     <span className="block font-semibold">
-                                        {n.title || "Device Offline"}
+                                        {n.title || 'Device Offline'}
                                     </span>
                                     <span className="mt-1 block text-sm text-slate-600">
                                         {n.message}
                                     </span>
                                     <span className="mt-2 block text-xs text-slate-400">
-                                        {date(n.created_at)} ·{" "}
-                                        {n.read_at ? "Dibaca" : "Belum dibaca"}
+                                        {date(n.created_at)} ·{' '}
+                                        {n.read_at ? 'Dibaca' : 'Belum dibaca'}
                                     </span>
                                 </span>
                                 {!n.read_at && (
@@ -126,9 +131,9 @@ export default function Notifications({
                         ))
                     ) : (
                         <div className="p-12 text-center text-sm text-slate-500">
-                            {filter === "unread"
-                                ? "Tidak ada notifikasi yang belum dibaca."
-                                : "Belum ada notifikasi."}
+                            {filter === 'unread'
+                                ? 'Tidak ada notifikasi yang belum dibaca.'
+                                : 'Belum ada notifikasi.'}
                         </div>
                     )}
                     {notifications.total > 0 && (
@@ -146,10 +151,10 @@ export default function Notifications({
                                             l.url && router.get(l.url)
                                         }
                                         className={
-                                            "rounded px-2 py-1 " +
+                                            'rounded px-2 py-1 ' +
                                             (l.active
-                                                ? "bg-blue-600 text-white"
-                                                : "border")
+                                                ? 'bg-blue-600 text-white'
+                                                : 'border')
                                         }
                                     >
                                         {pageLabel(l.label)}

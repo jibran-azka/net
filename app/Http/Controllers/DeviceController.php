@@ -135,6 +135,6 @@ class DeviceController extends Controller
 
     private function statuses(): array
     {
-        return ['active', 'inactive', 'maintenance', 'retired'];
+        return ['active', 'inactive', 'maintenance'];
     }
 }

@@ -79,10 +79,40 @@ export default function Alerts({
     return (
         <>
             <Head title="Alert Management" />
-            <main className="min-h-0 flex-1 bg-slate-50 p-4 pb-8 text-slate-900 md:p-6">
+            <main className="min-h-0 flex-1 bg-slate-50 p-4 pb-[calc(7rem+env(safe-area-inset-bottom))] text-slate-900 md:p-6">
                 <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
-                    <div><p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-700">Topoly NOC</p><h1 className="mt-3 text-4xl leading-tight text-slate-900 md:text-5xl" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>Alert <span className="italic text-blue-700">Management</span></h1><p className="mt-3 text-base italic text-slate-500" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>Monitor, acknowledge, and resolve network device incidents.</p></div>
-                    <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 shadow-sm"><ShieldAlert size={16} className="text-red-600" />Device offline alerts</span>
+                    <div>
+                        <p className="text-xs font-semibold tracking-[0.25em] text-slate-700 uppercase">
+                            Topoly NOC
+                        </p>
+                        <h1
+                            className="mt-3 text-4xl leading-tight text-slate-900 md:text-5xl"
+                            style={{
+                                fontFamily:
+                                    "'Playfair Display', Georgia, serif",
+                                fontWeight: 700,
+                            }}
+                        >
+                            Alert{' '}
+                            <span className="text-blue-700 italic">
+                                Management
+                            </span>
+                        </h1>
+                        <p
+                            className="mt-3 text-base text-slate-500 italic"
+                            style={{
+                                fontFamily:
+                                    "'Playfair Display', Georgia, serif",
+                            }}
+                        >
+                            Monitor, acknowledge, and resolve network device
+                            incidents.
+                        </p>
+                    </div>
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 shadow-sm">
+                        <ShieldAlert size={16} className="text-red-600" />
+                        Device offline alerts
+                    </span>
                 </header>
                 <div className="mb-4 grid gap-4 md:grid-cols-3">
                     {[
@@ -175,7 +205,54 @@ export default function Alerts({
                             ))}
                         </select>
                     </div>
-                    <div className="overflow-x-auto">
+                    <div className="divide-y divide-slate-100 md:hidden">
+                        {alerts.data.length ? (
+                            alerts.data.map((item) => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setSelected(item)}
+                                    className="block w-full space-y-3 p-4 text-left transition hover:bg-blue-50/40"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-semibold text-slate-800">
+                                                {item.device?.name || 'Unknown device'}
+                                            </p>
+                                            <p className="mt-0.5 text-xs text-slate-500">
+                                                {item.device?.ip_addresses?.[0]
+                                                    ?.address || 'No IP address'}
+                                            </p>
+                                        </div>
+                                        <span
+                                            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ring-1 ${statusClass(item.status)}`}
+                                        >
+                                            {item.status}
+                                        </span>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2 text-xs">
+                                        <span className="rounded-full bg-red-50 px-2.5 py-1 font-semibold text-red-700 uppercase">
+                                            {item.severity}
+                                        </span>
+                                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600 capitalize">
+                                            {nice(item.alert_type)}
+                                        </span>
+                                    </div>
+                                    <p className="line-clamp-2 text-xs leading-relaxed text-slate-500">
+                                        {item.message}
+                                    </p>
+                                    <p className="text-[11px] text-slate-400">
+                                        {formatDate(item.triggered_at)}
+                                    </p>
+                                </button>
+                            ))
+                        ) : (
+                            <p className="px-4 py-12 text-center text-sm text-slate-500">
+                                No alerts found.
+                            </p>
+                        )}
+                    </div>
+                    <div className="hidden overflow-x-auto md:block">
                         <table className="w-full min-w-225 text-left text-sm">
                             <thead className="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
                                 <tr>
@@ -318,7 +395,14 @@ export default function Alerts({
                                     <p className="text-xs font-bold tracking-widest text-blue-600 uppercase">
                                         Alert detail
                                     </p>
-                                    <h2 className="mt-1 text-2xl text-slate-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>
+                                    <h2
+                                        className="mt-1 text-2xl text-slate-900"
+                                        style={{
+                                            fontFamily:
+                                                "'Playfair Display', Georgia, serif",
+                                            fontWeight: 700,
+                                        }}
+                                    >
                                         {selected.title}
                                     </h2>
                                 </div>

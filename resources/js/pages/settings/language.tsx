@@ -14,9 +14,11 @@ export default function LanguageSettings() {
                 <Heading
                     variant="small"
                     title={indonesian ? 'Bahasa' : 'Language'}
-                    description={indonesian
-                        ? 'Pilih bahasa yang digunakan di seluruh Topoly.'
-                        : 'Choose the language used throughout Topoly.'}
+                    description={
+                        indonesian
+                            ? 'Pilih bahasa yang digunakan di seluruh Topoly.'
+                            : 'Choose the language used throughout Topoly.'
+                    }
                 />
                 <div className="max-w-md rounded-xl border border-slate-200 bg-slate-50 p-5">
                     <p className="mb-3 text-sm font-semibold text-slate-800">
@@ -34,4 +36,6 @@ export default function LanguageSettings() {
     );
 }
 
-LanguageSettings.layout = { breadcrumbs: [{ title: 'Language', href: '/settings/language' }] };
+LanguageSettings.layout = {
+    breadcrumbs: [{ title: 'Language', href: '/settings/language' }],
+};

@@ -1,5 +1,5 @@
-import { Link, usePage } from "@inertiajs/react";
-import type { CSSProperties } from "react";
+import { Link, usePage } from '@inertiajs/react';
+import type { CSSProperties } from 'react';
 import {
     Activity,
     Boxes,
@@ -7,13 +7,13 @@ import {
     LayoutDashboard,
     Network,
     Settings2,
-} from "lucide-react";
+} from 'lucide-react';
 import {
     NAV_ITEM_CLASS,
     NAV_LABEL_CLASS,
     NavMain,
-} from "@/components/nav-main";
-import { NavUser } from "@/components/nav-user";
+} from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -25,9 +25,9 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
-} from "@/components/ui/sidebar";
-import { dashboard } from "@/routes";
-import type { NavItem } from "@/types";
+} from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
+import type { NavItem } from '@/types';
 
 const SERIF = "'Playfair Display', Georgia, serif";
 
@@ -36,22 +36,42 @@ export function AppSidebar() {
     const indonesian = page.props.locale === 'id';
     const dashboardUrl = page.props.currentTeam
         ? dashboard(page.props.currentTeam.slug)
-        : "/";
+        : '/';
 
     const mainNavItems: NavItem[] = [
-        { title: indonesian ? "Dasbor" : "Dashboard", href: dashboardUrl, icon: LayoutDashboard },
-        { title: indonesian ? "Inventaris Jaringan" : "Network Inventory", href: "/devices", icon: Boxes },
-        { title: indonesian ? "Topologi Jaringan" : "Network Topology", href: "/network-topology", icon: Network },
         {
-            title: indonesian ? "Pemantauan Jaringan" : "Network Monitoring",
-            href: "/network-monitoring",
+            title: indonesian ? 'Dasbor' : 'Dashboard',
+            href: dashboardUrl,
+            icon: LayoutDashboard,
+        },
+        {
+            title: indonesian ? 'Inventaris Jaringan' : 'Network Inventory',
+            href: '/devices',
+            icon: Boxes,
+        },
+        {
+            title: indonesian ? 'Topologi Jaringan' : 'Network Topology',
+            href: '/network-topology',
+            icon: Network,
+        },
+        {
+            title: indonesian ? 'Pemantauan Jaringan' : 'Network Monitoring',
+            href: '/network-monitoring',
             icon: Activity,
         },
-        { title: indonesian ? "Manajemen Peringatan" : "Alert Management", href: "/alerts", icon: CircleAlert },
+        {
+            title: indonesian ? 'Manajemen Peringatan' : 'Alert Management',
+            href: '/alerts',
+            icon: CircleAlert,
+        },
     ];
 
     const utilityNavItems: NavItem[] = [
-        { title: indonesian ? "Pengaturan" : "Settings", href: "/settings/profile", icon: Settings2 },
+        {
+            title: indonesian ? 'Pengaturan' : 'Settings',
+            href: '/settings/profile',
+            icon: Settings2,
+        },
     ];
 
     return (
@@ -61,14 +81,14 @@ export function AppSidebar() {
             className="border-r border-slate-200 bg-white"
             style={
                 {
-                    "--sidebar": "#ffffff",
-                    "--sidebar-foreground": "#334155",
-                    "--sidebar-primary": "#1d4ed8",
-                    "--sidebar-primary-foreground": "#ffffff",
-                    "--sidebar-accent": "#f1f5f9",
-                    "--sidebar-accent-foreground": "#0f172a",
-                    "--sidebar-border": "#e2e8f0",
-                    "--sidebar-width-icon": "3.5rem",
+                    '--sidebar': '#ffffff',
+                    '--sidebar-foreground': '#334155',
+                    '--sidebar-primary': '#1d4ed8',
+                    '--sidebar-primary-foreground': '#ffffff',
+                    '--sidebar-accent': '#f1f5f9',
+                    '--sidebar-accent-foreground': '#0f172a',
+                    '--sidebar-border': '#e2e8f0',
+                    '--sidebar-width-icon': '3.5rem',
                 } as CSSProperties
             }
         >
@@ -79,12 +99,12 @@ export function AppSidebar() {
                     className="flex flex-col items-start gap-2.5"
                 >
                     <span
-                        className="whitespace-nowrap text-3xl leading-tight tracking-normal text-slate-900"
+                        className="text-3xl leading-tight tracking-normal whitespace-nowrap text-slate-900"
                         style={{ fontFamily: SERIF, fontWeight: 700 }}
                     >
                         Topoly
                     </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                    <span className="text-[10px] font-semibold tracking-[0.2em] text-slate-500 uppercase">
                         Network Intelligence
                     </span>
                 </Link>
@@ -95,7 +115,7 @@ export function AppSidebar() {
 
                 <SidebarGroup className="mt-auto px-3 py-2">
                     <SidebarGroupLabel className={NAV_LABEL_CLASS}>
-                        {indonesian ? "Ruang kerja" : "Workspace"}
+                        {indonesian ? 'Ruang kerja' : 'Workspace'}
                     </SidebarGroupLabel>
                     <SidebarMenu className="mt-1 gap-1">
                         {utilityNavItems.map((item) => (
@@ -116,7 +136,6 @@ export function AppSidebar() {
                         ))}
                     </SidebarMenu>
                 </SidebarGroup>
-
             </SidebarContent>
 
             <SidebarFooter className="border-t border-slate-200 p-3">

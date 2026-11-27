@@ -76,7 +76,16 @@ function Chart({
                         )}
                     </span>
                     <div>
-                        <h2 className="text-xl text-slate-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>{title}</h2>
+                        <h2
+                            className="text-xl text-slate-900"
+                            style={{
+                                fontFamily:
+                                    "'Playfair Display', Georgia, serif",
+                                fontWeight: 700,
+                            }}
+                        >
+                            {title}
+                        </h2>
                         <p className="text-xs text-slate-500">{subtitle}</p>
                     </div>
                 </div>
@@ -185,7 +194,34 @@ export default function Monitoring({
             <Head title="Network Monitoring" />
             <main className="min-h-0 flex-1 bg-slate-50 p-4 pb-8 text-slate-900 md:p-6 md:pb-8">
                 <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
-                    <div><p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-700">Topoly NOC</p><h1 className="mt-3 text-4xl leading-tight text-slate-900 md:text-5xl" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>Network <span className="italic text-blue-700">Monitoring</span></h1><p className="mt-3 text-base italic text-slate-500" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>Infrastructure availability and performance overview using ICMP monitoring.</p></div>
+                    <div>
+                        <p className="text-xs font-semibold tracking-[0.25em] text-slate-700 uppercase">
+                            Topoly NOC
+                        </p>
+                        <h1
+                            className="mt-3 text-4xl leading-tight text-slate-900 md:text-5xl"
+                            style={{
+                                fontFamily:
+                                    "'Playfair Display', Georgia, serif",
+                                fontWeight: 700,
+                            }}
+                        >
+                            Network{' '}
+                            <span className="text-blue-700 italic">
+                                Monitoring
+                            </span>
+                        </h1>
+                        <p
+                            className="mt-3 text-base text-slate-500 italic"
+                            style={{
+                                fontFamily:
+                                    "'Playfair Display', Georgia, serif",
+                            }}
+                        >
+                            Infrastructure availability and performance overview
+                            using ICMP monitoring.
+                        </p>
+                    </div>
                     <div className="flex items-center gap-2">
                         <button
                             onClick={refresh}
@@ -265,7 +301,16 @@ export default function Monitoring({
                                 <Server size={20} />
                             </span>
                             <div>
-                                <h2 className="text-2xl text-slate-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>Device Monitoring</h2>
+                                <h2
+                                    className="text-2xl text-slate-900"
+                                    style={{
+                                        fontFamily:
+                                            "'Playfair Display', Georgia, serif",
+                                        fontWeight: 700,
+                                    }}
+                                >
+                                    Device Monitoring
+                                </h2>
                                 <p className="text-xs text-slate-500">
                                     List of devices and their current network
                                     status.
@@ -289,7 +334,7 @@ export default function Monitoring({
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-200 text-left text-sm">
-                            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                            <thead className="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
                                 <tr>
                                     {[
                                         'Device',

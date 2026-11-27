@@ -1,4 +1,4 @@
-import { Head, Link, router } from "@inertiajs/react";
+import { Head, Link, router } from '@inertiajs/react';
 import {
     Activity,
     Box,
@@ -11,8 +11,8 @@ import {
     Server,
     TriangleAlert,
     XCircle,
-} from "lucide-react";
-import { useState } from "react";
+} from 'lucide-react';
+import { useState } from 'react';
 import {
     Area,
     AreaChart,
@@ -22,10 +22,10 @@ import {
     Tooltip,
     XAxis,
     YAxis,
-} from "recharts";
-import PendingInvitationsModal from "@/components/pending-invitations-modal";
-import { dashboard } from "@/routes";
-import type { DashboardInvitation } from "@/types";
+} from 'recharts';
+import PendingInvitationsModal from '@/components/pending-invitations-modal';
+import { dashboard } from '@/routes';
+import type { DashboardInvitation } from '@/types';
 
 type Result = {
     checkedAt: string;
@@ -68,54 +68,54 @@ type Props = {
 };
 
 const SERIF = "'Playfair Display', Georgia, serif";
-const BLUE = "#1d4ed8";
-const TRACK = "#e2e8f0";
-const CARD = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm";
+const BLUE = '#1d4ed8';
+const TRACK = '#e2e8f0';
+const CARD = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm';
 // Blue ramp shared by every chart so that all series read as one system.
 const SHADES = [
-    "#1e3a8a",
-    "#2563eb",
-    "#60a5fa",
-    "#93c5fd",
-    "#bfdbfe",
-    "#dbeafe",
+    '#1e3a8a',
+    '#2563eb',
+    '#60a5fa',
+    '#93c5fd',
+    '#bfdbfe',
+    '#dbeafe',
 ];
 const periods = [
-    { value: "1h", label: "Last 1 Hour" },
-    { value: "24h", label: "Last 24 Hours" },
-    { value: "7d", label: "Last 7 Days" },
-    { value: "30d", label: "Last 30 Days" },
+    { value: '1h', label: 'Last 1 Hour' },
+    { value: '24h', label: 'Last 24 Hours' },
+    { value: '7d', label: 'Last 7 Days' },
+    { value: '30d', label: 'Last 30 Days' },
 ];
 
 const statusClass = (status: string) =>
-    status === "online"
-        ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
-        : status === "offline"
-          ? "bg-rose-50 text-rose-600 ring-rose-600/20"
-          : "bg-slate-100 text-slate-600 ring-slate-500/20";
+    status === 'online'
+        ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+        : status === 'offline'
+          ? 'bg-rose-50 text-rose-600 ring-rose-600/20'
+          : 'bg-slate-100 text-slate-600 ring-slate-500/20';
 const statusLabel = (status: string) =>
-    status === "online"
-        ? "Online"
-        : status === "offline"
-          ? "Offline"
-          : "Not monitored";
+    status === 'online'
+        ? 'Online'
+        : status === 'offline'
+          ? 'Offline'
+          : 'Not monitored';
 const dateTime = (date: string | null) =>
-    date ? new Date(date).toLocaleString() : "Never";
+    date ? new Date(date).toLocaleString() : 'Never';
 const deviceTypeLabel = (value: string) =>
     value
-        .replaceAll("_", " ")
+        .replaceAll('_', ' ')
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
 const chartTime = (date: string, period: string) => {
     const value = new Date(date);
 
-    return period === "7d" || period === "30d"
+    return period === '7d' || period === '30d'
         ? value.toLocaleString([], {
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
           })
-        : value.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        : value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -268,13 +268,13 @@ function LatencyChart({ data }: { data: (Result & { time: string })[] }) {
                         </defs>
                         <XAxis
                             dataKey="time"
-                            tick={{ fontSize: 11, fill: "#64748b" }}
+                            tick={{ fontSize: 11, fill: '#64748b' }}
                             tickLine={false}
                             axisLine={false}
                             minTickGap={40}
                         />
                         <YAxis
-                            tick={{ fontSize: 11, fill: "#64748b" }}
+                            tick={{ fontSize: 11, fill: '#64748b' }}
                             tickLine={false}
                             axisLine={false}
                             width={56}
@@ -283,9 +283,9 @@ function LatencyChart({ data }: { data: (Result & { time: string })[] }) {
                         <Tooltip
                             formatter={(value) => [
                                 `${Number(value).toFixed(2)} ms`,
-                                "Latency",
+                                'Latency',
                             ]}
-                            labelStyle={{ color: "#334155" }}
+                            labelStyle={{ color: '#334155' }}
                         />
                         <Area
                             type="monotone"
@@ -315,13 +315,13 @@ function PacketLossChart({ data }: { data: (Result & { time: string })[] }) {
                     >
                         <XAxis
                             dataKey="time"
-                            tick={{ fontSize: 11, fill: "#64748b" }}
+                            tick={{ fontSize: 11, fill: '#64748b' }}
                             tickLine={false}
                             axisLine={false}
                             minTickGap={40}
                         />
                         <YAxis
-                            tick={{ fontSize: 11, fill: "#64748b" }}
+                            tick={{ fontSize: 11, fill: '#64748b' }}
                             tickLine={false}
                             axisLine={false}
                             width={44}
@@ -330,10 +330,10 @@ function PacketLossChart({ data }: { data: (Result & { time: string })[] }) {
                         <Tooltip
                             formatter={(value) => [
                                 `${Number(value).toFixed(2)}%`,
-                                "Packet loss",
+                                'Packet loss',
                             ]}
-                            labelStyle={{ color: "#334155" }}
-                            cursor={{ fill: "#eff6ff" }}
+                            labelStyle={{ color: '#334155' }}
+                            cursor={{ fill: '#eff6ff' }}
                         />
                         <Bar
                             dataKey="packetLoss"
@@ -380,7 +380,7 @@ function AvailabilityRing({ percent }: { percent: number | null }) {
             </svg>
             <div className="absolute text-center">
                 <p className="text-3xl font-bold tracking-tight text-slate-900">
-                    {percent === null ? "-" : `${percent.toFixed(1)}%`}
+                    {percent === null ? '-' : `${percent.toFixed(1)}%`}
                 </p>
                 <p className="text-xs text-slate-500">Availability</p>
             </div>
@@ -404,8 +404,8 @@ function DeviceDistribution({
             <div
                 className={
                     distribution.length > 5
-                        ? "max-h-64 space-y-5 overflow-y-auto pr-2"
-                        : "space-y-5"
+                        ? 'max-h-64 space-y-5 overflow-y-auto pr-2'
+                        : 'space-y-5'
                 }
             >
                 {distribution.map((item, index) => (
@@ -503,20 +503,20 @@ export default function Dashboard({
                 <div className="space-y-4">
                     <header className="flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-700">
+                            <p className="text-xs font-semibold tracking-[0.25em] text-slate-700 uppercase">
                                 Topoly NOC
                             </p>
                             <h1
                                 className="mt-3 text-4xl leading-tight tracking-normal text-slate-900 md:text-5xl"
                                 style={{ fontFamily: SERIF, fontWeight: 700 }}
                             >
-                                Infrastructure{" "}
-                                <span className="italic text-blue-700">
+                                Infrastructure{' '}
+                                <span className="text-blue-700 italic">
                                     Dashboard
                                 </span>
                             </h1>
                             <p
-                                className="mt-3 text-base italic text-slate-500"
+                                className="mt-3 text-base text-slate-500 italic"
                                 style={{ fontFamily: SERIF }}
                             >
                                 A centralized view of your network inventory and
@@ -714,13 +714,13 @@ export default function Dashboard({
                                                     </td>
                                                     <td className="py-4 text-slate-600">
                                                         {device.latency == null
-                                                            ? "-"
+                                                            ? '-'
                                                             : `${device.latency} ms`}
                                                     </td>
                                                     <td className="py-4 text-slate-600">
                                                         {device.packetLoss ==
                                                         null
-                                                            ? "-"
+                                                            ? '-'
                                                             : `${device.packetLoss}%`}
                                                     </td>
                                                     <td className="py-4 pr-6 text-xs text-slate-500">
@@ -744,7 +744,7 @@ export default function Dashboard({
                             {healthPagination.lastPage > 1 && (
                                 <div className="flex items-center justify-between border-t border-slate-200 px-6 py-4 text-xs">
                                     <span className="text-slate-500">
-                                        Page {healthPagination.currentPage} of{" "}
+                                        Page {healthPagination.currentPage} of{' '}
                                         {healthPagination.lastPage}
                                     </span>
                                     <div className="flex gap-2">
@@ -806,14 +806,14 @@ export default function Dashboard({
                                                     {item.deviceName}
                                                 </Link>
                                                 <p className="mt-1 text-xs text-slate-500">
-                                                    Latency:{" "}
+                                                    Latency:{' '}
                                                     {item.latency == null
-                                                        ? "-"
-                                                        : `${item.latency} ms`}{" "}
-                                                    · Loss:{" "}
+                                                        ? '-'
+                                                        : `${item.latency} ms`}{' '}
+                                                    · Loss:{' '}
                                                     {item.packetLoss == null
-                                                        ? "-"
-                                                        : `${item.packetLoss}%`}{" "}
+                                                        ? '-'
+                                                        : `${item.packetLoss}%`}{' '}
                                                     · {dateTime(item.checkedAt)}
                                                 </p>
                                             </div>
@@ -829,8 +829,8 @@ export default function Dashboard({
                             {recentActivityPagination.lastPage > 1 && (
                                 <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-4 text-xs">
                                     <span className="text-slate-500">
-                                        Page{" "}
-                                        {recentActivityPagination.currentPage}{" "}
+                                        Page{' '}
+                                        {recentActivityPagination.currentPage}{' '}
                                         of {recentActivityPagination.lastPage}
                                     </span>
                                     <div className="flex gap-2">
@@ -880,8 +880,8 @@ export default function Dashboard({
 Dashboard.layout = (props: { currentTeam?: { slug: string } | null }) => ({
     breadcrumbs: [
         {
-            title: "Dashboard",
-            href: props.currentTeam ? dashboard(props.currentTeam.slug) : "/",
+            title: 'Dashboard',
+            href: props.currentTeam ? dashboard(props.currentTeam.slug) : '/',
         },
     ],
 });

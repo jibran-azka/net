@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TeamInvitationAlert from '@/components/team-invitation-alert';
@@ -12,125 +12,102 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import type { TeamInvitationContext } from '@/types';
-
+import { authCopy, type AuthLocale } from '@/lib/auth-copy';
 type Props = {
     status?: string;
     canResetPassword: boolean;
     teamInvitation?: TeamInvitationContext | null;
 };
-
 export default function Login({
     status,
     canResetPassword,
     teamInvitation,
 }: Props) {
+    const { locale } = usePage().props;
+    const c = authCopy[locale as AuthLocale];
     return (
         <>
-            <Head title="Log in" />
-
+            <Head title={c.signIn} />
             {teamInvitation && (
                 <TeamInvitationAlert
                     invitation={teamInvitation}
                     action="Log in"
                 />
             )}
-
-            <Form
-                {...store.form()}
-                resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
-            >
+            {status && <div className="na-status">{status}</div>}
+            <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="email@example.com"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            Forgot password?
-                                        </TextLink>
-                                    )}
-                                </div>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder="Password"
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">Remember me</Label>
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="mt-4 w-full"
-                                tabIndex={4}
-                                disabled={processing}
-                                data-test="login-button"
-                            >
-                                {processing && <Spinner />}
-                                Log in
-                            </Button>
+                        <div className="grid gap-2">
+                            <Label htmlFor="email">{c.workEmail}</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                name="email"
+                                required
+                                autoFocus
+                                autoComplete="email"
+                                placeholder="engineer@company.io"
+                            />
+                            <InputError message={errors.email} />
                         </div>
-
-                        <div className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
+                        <div className="grid gap-2">
+                            <div className="flex items-center">
+                                <Label htmlFor="password">{c.password}</Label>
+                                {canResetPassword && (
+                                    <TextLink
+                                        href={request()}
+                                        className="ml-auto text-xs"
+                                    >
+                                        {c.forgot}
+                                    </TextLink>
+                                )}
+                            </div>
+                            <PasswordInput
+                                id="password"
+                                name="password"
+                                required
+                                autoComplete="current-password"
+                                placeholder="••••••••••••"
+                            />
+                            <InputError message={errors.password} />
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Checkbox id="remember" name="remember" />
+                            <Label
+                                htmlFor="remember"
+                                className="text-xs! font-normal!"
+                            >
+                                {c.remember}
+                            </Label>
+                        </div>
+                        <Button
+                            type="submit"
+                            className="mt-2 w-full"
+                            disabled={processing}
+                            data-test="login-button"
+                        >
+                            {processing && <Spinner />}
+                            {c.loginButton}
+                        </Button>
+                        <p className="na-switch">
+                            {c.noAccount}{' '}
                             <TextLink
                                 href={register({
-                                    query: {
-                                        invitation: teamInvitation?.code,
-                                    },
+                                    query: { invitation: teamInvitation?.code },
                                 })}
-                                data-test="register-link"
-                                tabIndex={5}
                             >
-                                Sign up
+                                {c.createOne}
                             </TextLink>
-                        </div>
+                        </p>
                     </>
                 )}
             </Form>
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
         </>
     );
 }
-
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
+    title: 'Welcome back to your network.',
+    description:
+        'Sign in to access live topology maps, device telemetry, and incident alerts.',
 };
