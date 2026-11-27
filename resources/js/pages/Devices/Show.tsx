@@ -196,7 +196,7 @@ export default function Show({ device }: { device: Device }) {
                         <Link href="/devices" className="text-blue-600">
                             ← Back to Inventory
                         </Link>
-                        <h1 className="mt-3 text-2xl font-bold">
+                        <h1 className="mt-3 font-display text-2xl font-bold">
                             {device.name}
                         </h1>
                         <p className="text-gray-500">

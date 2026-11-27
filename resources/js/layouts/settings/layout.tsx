@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import type { PropsWithChildren } from "react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { cn, toUrl } from "@/lib/utils";
@@ -7,30 +7,33 @@ import type { NavItem } from "@/types";
 
 const SERIF = "'Playfair Display', Georgia, serif";
 
-const sidebarNavItems: NavItem[] = [
-    { title: "Profile", href: edit(), icon: null },
-];
-
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const indonesian = usePage().props.locale === 'id';
+    const sidebarNavItems: NavItem[] = [
+        { title: indonesian ? "Profil" : "Profile", href: edit(), icon: null },
+        { title: indonesian ? "Bahasa" : "Language", href: "/settings/language", icon: null },
+    ];
 
     return (
         <div className="min-h-0 flex-1 bg-slate-50 p-4 pb-12 text-slate-900 md:p-8">
             <header className="mb-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-700">
-                    Workspace
+                    {indonesian ? 'Ruang kerja' : 'Workspace'}
                 </p>
                 <h1
                     className="mt-2 text-4xl leading-tight text-slate-900 md:text-5xl"
                     style={{ fontFamily: SERIF, fontWeight: 700 }}
                 >
-                    Settings
+                    {indonesian ? 'Pengaturan' : 'Settings'}
                 </h1>
                 <p
                     className="mt-3 text-base italic text-slate-500"
                     style={{ fontFamily: SERIF }}
                 >
-                    Manage your profile, security, and workspace preferences.
+                    {indonesian
+                        ? 'Kelola profil, keamanan, dan preferensi ruang kerja Anda.'
+                        : 'Manage your profile, security, and workspace preferences.'}
                 </p>
             </header>
 

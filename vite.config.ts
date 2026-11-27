@@ -8,6 +8,13 @@ import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
+    resolve: {
+        // PulsoIcon matches Lucide's component API, so the application keeps
+        // its existing semantic icon names while gaining animated icons.
+        alias: {
+            'lucide-react': 'pulsoicon-react',
+        },
+    },
     plugins: lazyPlugins(() => [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],

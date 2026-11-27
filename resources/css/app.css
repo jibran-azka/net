@@ -12,6 +12,7 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-display: 'Playfair Display', Georgia, serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -139,6 +140,12 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Dashboard uses a serif display face for page titles; keep that
+       hierarchy consistent across every application screen. */
+    main h1:not(.sr-only) {
+        font-family: var(--font-display);
     }
 }
 

@@ -67,4 +67,20 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | DevTools
+    |--------------------------------------------------------------------------
+    |
+    | The Inertia DevTools browser extension renders an empty full-page panel
+    | for this topology payload in local mode. Keep it off unless it is
+    | explicitly enabled, so application pages are not affected by the
+    | development-only extension.
+    |
+    */
+
+    'devtools' => [
+        'enabled' => env('INERTIA_DEVTOOLS_ENABLED', false),
+    ],
+
 ];

@@ -22,7 +22,9 @@ class DeviceController extends Controller
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ]);
 
-        $devices = Device::query()->where('user_id', auth()->id())
+        $inventory = Device::query()->where('user_id', auth()->id());
+
+        $devices = (clone $inventory)
             ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     foreach (['name', 'hostname', 'vendor', 'model', 'serial_number'] as $column) {
@@ -41,7 +43,13 @@ class DeviceController extends Controller
             'filters' => $filters,
             'deviceTypes' => $this->deviceTypes(),
             'statuses' => $this->statuses(),
-            'total' => Device::where('user_id', auth()->id())->count(),
+            'total' => $inventory->count(),
+            'summary' => [
+                'active' => (clone $inventory)->where('lifecycle_status', 'active')->count(),
+                'maintenance' => (clone $inventory)->where('lifecycle_status', 'maintenance')->count(),
+                'deviceTypes' => (clone $inventory)->distinct('device_type')->count('device_type'),
+                'locations' => (clone $inventory)->whereNotNull('location')->distinct('location')->count('location'),
+            ],
         ]);
     }
 

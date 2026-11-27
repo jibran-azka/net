@@ -33,24 +33,25 @@ const SERIF = "'Playfair Display', Georgia, serif";
 
 export function AppSidebar() {
     const page = usePage();
+    const indonesian = page.props.locale === 'id';
     const dashboardUrl = page.props.currentTeam
         ? dashboard(page.props.currentTeam.slug)
         : "/";
 
     const mainNavItems: NavItem[] = [
-        { title: "Dashboard", href: dashboardUrl, icon: LayoutDashboard },
-        { title: "Network Inventory", href: "/devices", icon: Boxes },
-        { title: "Network Topology", href: "/network-topology", icon: Network },
+        { title: indonesian ? "Dasbor" : "Dashboard", href: dashboardUrl, icon: LayoutDashboard },
+        { title: indonesian ? "Inventaris Jaringan" : "Network Inventory", href: "/devices", icon: Boxes },
+        { title: indonesian ? "Topologi Jaringan" : "Network Topology", href: "/network-topology", icon: Network },
         {
-            title: "Network Monitoring",
+            title: indonesian ? "Pemantauan Jaringan" : "Network Monitoring",
             href: "/network-monitoring",
             icon: Activity,
         },
-        { title: "Alert Management", href: "/alerts", icon: CircleAlert },
+        { title: indonesian ? "Manajemen Peringatan" : "Alert Management", href: "/alerts", icon: CircleAlert },
     ];
 
     const utilityNavItems: NavItem[] = [
-        { title: "Settings", href: "/settings/profile", icon: Settings2 },
+        { title: indonesian ? "Pengaturan" : "Settings", href: "/settings/profile", icon: Settings2 },
     ];
 
     return (
@@ -94,7 +95,7 @@ export function AppSidebar() {
 
                 <SidebarGroup className="mt-auto px-3 py-2">
                     <SidebarGroupLabel className={NAV_LABEL_CLASS}>
-                        Workspace
+                        {indonesian ? "Ruang kerja" : "Workspace"}
                     </SidebarGroupLabel>
                     <SidebarMenu className="mt-1 gap-1">
                         {utilityNavItems.map((item) => (

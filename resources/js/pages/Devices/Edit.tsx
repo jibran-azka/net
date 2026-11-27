@@ -1,4 +1,5 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Network, Server } from 'lucide-react';
 import DeviceForm, { type DeviceValues } from './DeviceForm';
 
 type IpAddress = {
@@ -63,30 +64,31 @@ export default function Edit({
     return (
         <>
             <Head title={`Edit ${device.name}`} />
-            <main className="mx-auto max-w-6xl space-y-6 p-6 text-slate-800">
+            <main className="min-h-0 flex-1 bg-slate-50 p-4 pb-12 text-slate-900 md:p-8">
+                <div className="mx-auto max-w-6xl space-y-6">
                 <Link href="/devices" className="text-blue-600">
                     ← Back to Inventory
                 </Link>
-                <h1 className="mt-4 text-2xl font-bold">Edit Network Device</h1>
-                <p className="text-gray-500">Update device information, IP addresses, and network interfaces in one place.</p>
+                <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-700">Topoly NOC</p><h1 className="mt-3 text-4xl leading-tight text-slate-900 md:text-5xl" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>Edit Network <span className="italic text-blue-700">Device</span></h1><p className="mt-3 text-base italic text-slate-500" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>Update {device.name} and its network connectivity records.</p></div><span className="flex size-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Server size={23} /></span></header>
                 <DeviceForm
                     device={device}
                     deviceTypes={deviceTypes}
                     statuses={statuses}
                     method="put"
                 />
-                <section className="rounded-xl border p-5">
-                    <h2 className="text-lg font-semibold">IP Addresses</h2>
-                    <p className="mt-1 text-sm text-slate-500">Manage addresses assigned to this device.</p>
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div className="flex items-start gap-3"><span className="flex size-10 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Network size={19} /></span><div><h2 className="text-2xl leading-tight text-slate-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>IP Addresses</h2>
+                    <p className="mt-1 text-sm text-slate-500">Manage addresses assigned to this device.</p></div></div>
                     {device.ip_addresses.length > 0 && <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b text-slate-500"><tr><th className="pb-2">Address</th><th className="pb-2">Subnet</th><th className="pb-2">Gateway</th><th className="pb-2">Role</th><th className="pb-2">Actions</th></tr></thead><tbody>{device.ip_addresses.map((ip) => <tr className="border-b" key={ip.id}><td className="py-3 font-medium">{ip.address} {ip.is_primary && <span className="ml-1 text-xs text-green-700">Primary</span>}</td><td>{ip.subnet_mask || '—'}</td><td>{ip.gateway || '—'}</td><td>{ip.role}</td><td className="whitespace-nowrap"><button className="mr-3 text-blue-600" onClick={() => router.patch(`/devices/${device.id}/ip-addresses/${ip.id}/primary`)}>Set primary</button><button className="text-red-600" onClick={() => confirm(`Delete ${ip.address}?`) && router.delete(`/devices/${device.id}/ip-addresses/${ip.id}`)}>Delete</button></td></tr>)}</tbody></table></div>}
                     <AddIpAddress deviceId={device.id} />
                 </section>
-                <section className="rounded-xl border p-5">
-                    <h2 className="text-lg font-semibold">Network Interfaces</h2>
-                    <p className="mt-1 text-sm text-slate-500">Manage the ports available for topology connections.</p>
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div className="flex items-start gap-3"><span className="flex size-10 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Network size={19} /></span><div><h2 className="text-2xl leading-tight text-slate-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 700 }}>Network Interfaces</h2>
+                    <p className="mt-1 text-sm text-slate-500">Manage the ports available for topology connections.</p></div></div>
                     {device.interfaces.length > 0 && <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b text-slate-500"><tr><th className="pb-2">Name</th><th className="pb-2">MAC Address</th><th className="pb-2">Description</th><th className="pb-2">Actions</th></tr></thead><tbody>{device.interfaces.map((item) => <tr className="border-b" key={item.id}><td className="py-3 font-medium">{item.name}</td><td>{item.mac_address || '—'}</td><td>{item.description || '—'}</td><td><button className="text-red-600" onClick={() => confirm(`Delete ${item.name}? This also removes topology links using it.`) && router.delete(`/devices/${device.id}/interfaces/${item.id}`)}>Delete</button></td></tr>)}</tbody></table></div>}
                     <AddInterface deviceId={device.id} />
                 </section>
+                </div>
             </main>
         </>
     );

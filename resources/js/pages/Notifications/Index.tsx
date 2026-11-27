@@ -49,7 +49,7 @@ export default function Notifications({
                             <Bell size={24} />
                         </span>
                         <div>
-                            <h1 className="text-2xl font-bold">
+                            <h1 className="font-display text-2xl font-bold">
                                 Notification Center
                             </h1>
                             <p className="text-sm text-slate-500">

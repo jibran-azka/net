@@ -1,329 +1,69 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Activity, ArrowRight, Boxes, GitBranch, Network } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, Boxes, CheckCircle2, ChevronDown, CircleAlert, GitBranch, Globe2, Menu, Network, Server, ShieldAlert, X } from 'lucide-react';
+import { useState } from 'react';
+import LanguageSelector from '@/components/language-selector';
 import { dashboard, login, register } from '@/routes';
 
-const landingCss = `
-.na,*{box-sizing:border-box}.na{font-family:Instrument Sans,Arial,sans-serif;color:#10213e;background:#f7faff;min-height:100vh;forced-color-adjust:none}.na *{border-width:0}.na-header{height:76px;background:#fff;border-bottom:1px solid #e4eaf3;display:flex;align-items:center;position:sticky;top:0;z-index:10}.na-wrap{width:min(1160px,calc(100% - 40px));margin:auto}.na-nav{display:flex;align-items:center;justify-content:space-between}.na-brand{display:flex;align-items:center;gap:11px;color:#0d2040;text-decoration:none;font-size:16px;font-weight:800;letter-spacing:.1em}.na-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#1769e8;color:#fff;box-shadow:0 8px 20px #1769e833}.na-links{display:flex;gap:32px}.na-links a{color:#53637a;text-decoration:none;font-size:14px;font-weight:600}.na-links a:hover{color:#1769e8}.na-actions{display:flex;align-items:center;gap:20px}.na-login{color:#253858;text-decoration:none;font-weight:700;font-size:14px}.na-button{display:inline-flex;align-items:center;gap:9px;background:#1769e8;color:#fff!important;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:9px;box-shadow:0 9px 18px #1769e82b;transition:.2s}.na-button:hover{background:#0956cf;transform:translateY(-1px)}.na-hero{overflow:hidden;background:linear-gradient(115deg,#f7faff 0%,#edf5ff 54%,#f8fbff 100%);padding:78px 0 86px}.na-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:74px;align-items:center}.na-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #cfe0fb;border-radius:100px;background:#fff;color:#2165c4;font-size:12px;font-weight:750}.na h1{color:#0b1f3c;font-size:56px;line-height:1.06;letter-spacing:-2.2px;margin:22px 0 16px;font-weight:800}.na h1 span{color:#1769e8}.na-kicker{margin:0;color:#294365;font-size:21px;font-weight:700}.na-copy{color:#5b6d85;font-size:17px;line-height:1.75;max-width:540px;margin:17px 0 28px}.na-hero-actions{display:flex;gap:12px;flex-wrap:wrap}.na-button--secondary{background:#fff;color:#28415f!important;border:1px solid #cbd7e6;box-shadow:none}.na-button--secondary:hover{background:#f4f8fc;border-color:#9db9de}.na-points{display:flex;gap:19px;flex-wrap:wrap;margin-top:26px;color:#53637a;font-size:13px;font-weight:650}.na-point:before{content:'✓';display:inline-grid;place-items:center;margin-right:7px;width:16px;height:16px;border-radius:50%;background:#ddf8ea;color:#129c58;font-size:11px}.na-map{background:#0b2347;border-radius:20px;padding:12px;box-shadow:0 30px 60px #183c7126}.na-map-inner{background:linear-gradient(135deg,#102e59,#0c2040);border:1px solid #315681;border-radius:13px;padding:20px}.na-map-top{display:flex;justify-content:space-between;align-items:center;color:#dcecff;font-size:13px;font-weight:700}.na-status{color:#74e0ad;font-size:11px}.na-map svg{display:block;width:100%;height:auto;margin-top:8px}.na-features{padding:90px 0;background:#fff}.na-section-head{text-align:center;max-width:620px;margin:auto}.na-overline{color:#1769e8;letter-spacing:1.6px;font-size:12px;font-weight:800}.na h2{color:#10213e;font-size:34px;letter-spacing:-1px;line-height:1.2;margin:12px 0;font-weight:800}.na-section-head p{color:#61738a;line-height:1.7;margin:0}.na-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:19px;margin-top:43px}.na-card{background:#fff;border:1px solid #e0e8f2;border-radius:15px;padding:28px;transition:.2s}.na-card:hover{border-color:#9bc3f7;box-shadow:0 17px 34px #15396d12;transform:translateY(-4px)}.na-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:#eaf3ff;color:#1769e8}.na-card h3{font-size:19px;color:#10213e;margin:21px 0 10px;font-weight:800}.na-card p{font-size:15px;line-height:1.7;color:#63748a;margin:0}.na-card span{display:inline-flex;align-items:center;gap:6px;margin-top:20px;color:#1769e8;font-size:13px;font-weight:750}.na-about{background:#10294e;padding:72px 0}.na-about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:90px;align-items:start}.na-about .na-overline{color:#82baff}.na-about h2{color:#fff;margin-bottom:0}.na-about p{font-size:17px;line-height:1.8;color:#c7d8ed;margin:0}.na-footer{background:#fff;padding:28px 0}.na-footer-in{display:flex;align-items:center;justify-content:space-between;color:#718096;font-size:13px}.na-footer .na-brand{font-size:14px}.na-footer nav{display:flex;gap:18px}.na-footer a{color:#66778d;text-decoration:none}.na-footer a:hover{color:#1769e8}@media(max-width:800px){.na-links{display:none}.na-hero{padding:54px 0}.na-hero-grid,.na-about-grid{grid-template-columns:1fr;gap:40px}.na h1{font-size:44px}.na-map{max-width:560px}.na-cards{grid-template-columns:1fr}.na-about{padding:55px 0}.na-footer-in{align-items:flex-start;gap:20px;flex-direction:column}.na-actions{gap:12px}.na-login{display:none}}@media(max-width:480px){.na-wrap{width:min(100% - 28px,1160px)}.na h1{font-size:39px}.na-header{height:68px}.na-hero{padding:42px 0}.na-map-inner{padding:12px}.na-button{padding:11px 14px}.na-points{gap:8px}}
-`;
+const SERIF = "'Playfair Display', Georgia, serif";
 
-const featureData = [
-    {
-        icon: Boxes,
-        title: 'Network Inventory',
-        text: 'Manage and organize routers, switches, servers, firewalls, and other network devices.',
-    },
-    {
-        icon: GitBranch,
-        title: 'Network Topology',
-        text: 'Visualize infrastructure and connections between devices with complete operational context.',
-    },
-    {
-        icon: Activity,
-        title: 'Network Monitoring',
-        text: 'Monitor device availability, latency, packet loss, and network performance.',
-    },
-];
+type Copy = {
+    platform: string; features: string; solutions: string; about: string; signIn: string; start: string;
+    eyebrow: string; headline: string; intro: string; explore: string; capabilities: string; capabilitiesTitle: string;
+    capabilitiesCopy: string; dashboardTitle: string; dashboardCopy: string; workflow: string; workflowTitle: string;
+    workflowCopy: string; cta: string; ctaCopy: string; footer: string;
+};
+
+const copy: Record<'en' | 'id', Copy> = {
+    en: { platform: 'Platform', features: 'Features', solutions: 'Solutions', about: 'About', signIn: 'Sign in', start: 'Get started', eyebrow: 'Network Intelligence Platform', headline: 'Your Network. One Platform.', intro: 'Unify your network inventory, interactive topology mapping, real-time telemetry monitoring, and intelligent alerting in a single source of truth built for modern infrastructure teams.', explore: 'Explore Platform', capabilities: 'Core Platform Capabilities', capabilitiesTitle: 'Engineered for complete infrastructure clarity.', capabilitiesCopy: 'Every layer of your network stack is unified in four tightly integrated modules.', dashboardTitle: 'Infrastructure Dashboard', dashboardCopy: 'Real-time telemetry, device health scoring, latency percentiles, and packet loss diagnostics in one operational workspace.', workflow: 'How Topoly Works', workflowTitle: 'From raw hardware to live intelligence in minutes.', workflowCopy: 'A streamlined workflow for onboarding and operating your network.', cta: 'Bring your network into focus.', ctaCopy: 'Manage inventory, live topology, telemetry monitoring, and incident alerts from one unified platform.', footer: 'Network intelligence and infrastructure management platform for high-reliability engineering teams.' },
+    id: { platform: 'Platform', features: 'Fitur', solutions: 'Solusi', about: 'Tentang', signIn: 'Masuk', start: 'Mulai Sekarang', eyebrow: 'Platform Intelijen Jaringan', headline: 'Jaringan Anda. Satu Platform.', intro: 'Satukan inventaris jaringan, pemetaan topologi interaktif, pemantauan telemetri real-time, dan peringatan cerdas dalam satu sumber kebenaran terpadu.', explore: 'Jelajahi Platform', capabilities: 'Kapabilitas Utama Platform', capabilitiesTitle: 'Dirancang untuk visibilitas infrastruktur menyeluruh.', capabilitiesCopy: 'Setiap lapisan jaringan Anda terintegrasi dalam empat modul utama.', dashboardTitle: 'Dasbor Infrastruktur', dashboardCopy: 'Telemetri real-time, kesehatan perangkat, latensi, dan diagnostik packet loss dalam satu ruang kerja.', workflow: 'Cara Kerja Topoly', workflowTitle: 'Dari perangkat keras menjadi intelijen langsung dalam hitungan menit.', workflowCopy: 'Alur kerja ringkas untuk mengelola jaringan Anda.', cta: 'Bawa jaringan Anda ke dalam fokus.', ctaCopy: 'Kelola inventaris, topologi langsung, pemantauan telemetri, dan insiden dari satu platform.', footer: 'Platform intelijen jaringan dan manajemen infrastruktur untuk tim rekayasa berkeandalan tinggi.' },
+};
 
 function Brand() {
-    return (
-        <Link href="/" className="na-brand">
-            <span className="na-mark">
-                <Network size={20} />
-            </span>
-            TOPOLY
-        </Link>
-    );
+    return <Link href="/" className="flex items-center gap-2.5 text-slate-950"><span className="grid size-9 place-items-center rounded-xl bg-slate-950 text-white shadow-sm"><Network size={19} /></span><span className="text-xl font-bold tracking-tight">Topoly</span></Link>;
 }
 
-function NetworkMap() {
-    return (
-        <div className="na-map">
-            <div className="na-map-inner">
-                <div className="na-map-top">
-                    <span>Network topology</span>
-                    <span className="na-status">● All systems operational</span>
-                </div>
-                <svg
-                    viewBox="0 0 520 330"
-                    role="img"
-                    aria-label="Network topology illustration"
-                >
-                    <defs>
-                        <filter id="glow">
-                            <feGaussianBlur
-                                stdDeviation="3"
-                                result="coloredBlur"
-                            />
-                            <feMerge>
-                                <feMergeNode in="coloredBlur" />
-                                <feMergeNode in="SourceGraphic" />
-                            </feMerge>
-                        </filter>
-                    </defs>
-                    <g
-                        stroke="#4e8cda"
-                        strokeWidth="2"
-                        fill="none"
-                        opacity=".75"
-                    >
-                        <path d="M260 88V152M260 152L112 248M260 152L408 248M260 152V268" />
-                    </g>
-                    <g fill="#7ab4ff" filter="url(#glow)">
-                        <circle cx="260" cy="88" r="4" />
-                        <circle cx="260" cy="152" r="4" />
-                        <circle cx="112" cy="248" r="4" />
-                        <circle cx="408" cy="248" r="4" />
-                    </g>
-                    <g fontFamily="Arial,sans-serif">
-                        <g transform="translate(195 30)">
-                            <rect
-                                width="130"
-                                height="57"
-                                rx="10"
-                                fill="#173b69"
-                                stroke="#4279bd"
-                            />
-                            <text
-                                x="16"
-                                y="25"
-                                fill="#eef6ff"
-                                fontSize="12"
-                                fontWeight="700"
-                            >
-                                INTERNET
-                            </text>
-                            <text x="16" y="43" fill="#9fc5f5" fontSize="10">
-                                WAN gateway
-                            </text>
-                        </g>
-                        <g transform="translate(195 122)">
-                            <rect
-                                width="130"
-                                height="57"
-                                rx="10"
-                                fill="#1d4b82"
-                                stroke="#5d9dea"
-                            />
-                            <text
-                                x="16"
-                                y="25"
-                                fill="#fff"
-                                fontSize="12"
-                                fontWeight="700"
-                            >
-                                CORE ROUTER
-                            </text>
-                            <text x="16" y="43" fill="#b8d6fa" fontSize="10">
-                                10.10.0.1
-                            </text>
-                        </g>
-                        <g transform="translate(45 246)">
-                            <rect
-                                width="134"
-                                height="57"
-                                rx="10"
-                                fill="#173b69"
-                                stroke="#4279bd"
-                            />
-                            <text
-                                x="16"
-                                y="25"
-                                fill="#eef6ff"
-                                fontSize="12"
-                                fontWeight="700"
-                            >
-                                ACCESS SWITCH
-                            </text>
-                            <text x="16" y="43" fill="#9fc5f5" fontSize="10">
-                                48 ports active
-                            </text>
-                        </g>
-                        <g transform="translate(341 246)">
-                            <rect
-                                width="134"
-                                height="57"
-                                rx="10"
-                                fill="#173b69"
-                                stroke="#4279bd"
-                            />
-                            <text
-                                x="16"
-                                y="25"
-                                fill="#eef6ff"
-                                fontSize="12"
-                                fontWeight="700"
-                            >
-                                APP SERVER
-                            </text>
-                            <text x="16" y="43" fill="#9fc5f5" fontSize="10">
-                                Healthy
-                            </text>
-                        </g>
-                    </g>
-                </svg>
-            </div>
-        </div>
-    );
+function TopologyPreview() {
+    const [selected, setSelected] = useState('FW-EDGE-01');
+    const nodes = [
+        { name: 'FW-EDGE-01', x: 50, y: 14, type: 'Firewall', status: 'Online', ip: '10.240.0.1' },
+        { name: 'CORE-RTR-01', x: 26, y: 46, type: 'Core Router', status: 'Online', ip: '10.240.0.2' },
+        { name: 'CORE-RTR-02', x: 74, y: 46, type: 'Core Router', status: 'Online', ip: '10.240.0.3' },
+        { name: 'DIST-SW-01', x: 18, y: 79, type: 'Access Switch', status: 'Online', ip: '10.240.1.10' },
+        { name: 'SRV-CLUSTER-A', x: 50, y: 79, type: 'Virtualization Host', status: 'Online', ip: '10.240.10.50' },
+        { name: 'AP-FLOOR-03', x: 82, y: 79, type: 'Wireless AP', status: 'Degraded', ip: '10.240.30.103' },
+    ];
+    const active = nodes.find((node) => node.name === selected) ?? nodes[0];
+    return <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_50px_-12px_rgba(11,17,32,.12)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs sm:px-6"><div className="flex items-center gap-3"><span className="flex gap-1"><i className="size-2.5 rounded-full bg-slate-300" /><i className="size-2.5 rounded-full bg-slate-300" /><i className="size-2.5 rounded-full bg-slate-300" /></span><span className="hidden border-l border-slate-200 pl-3 font-mono text-slate-600 sm:inline">PROD-ID-JKT-01 / Core Infrastructure Topology</span></div><div className="flex gap-2"><span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700">● Network Health: 99.98%</span><span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-medium text-blue-700">6 Active Nodes</span></div></div>
+        <div className="grid lg:grid-cols-12"><div className="relative min-h-105 overflow-hidden bg-slate-50 p-5 topo-grid lg:col-span-8"><div className="relative z-10 flex justify-between text-[11px]"><span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-600">Click a node to inspect live telemetry</span><span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-slate-500">RTT: 1.4ms</span></div><svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 14L26 46L74 46L18 79M26 46L50 79M74 46L50 79L82 79" stroke="#93c5fd" strokeWidth="0.5" fill="none" className="packet" /></svg>{nodes.map((node) => <button key={node.name} onClick={() => setSelected(node.name)} style={{ left: `${node.x}%`, top: `${node.y}%` }} className={`absolute z-10 w-31 -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-white px-3 py-2 text-left shadow-sm transition hover:-translate-y-[55%] ${selected === node.name ? 'border-blue-600 ring-2 ring-blue-200' : node.status === 'Degraded' ? 'border-amber-300' : 'border-slate-200'}`}><span className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-slate-900"><i className={`size-2 rounded-full ${node.status === 'Online' ? 'bg-emerald-500' : 'bg-amber-500'}`} />{node.name}</span><span className="block pt-0.5 text-[10px] text-slate-500">{node.type}</span></button>)}</div>
+        <aside className="flex min-h-105 flex-col justify-between border-t border-slate-200 bg-white p-5 lg:col-span-4 lg:border-t-0 lg:border-l"><div><div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-slate-400"><span>Device Telemetry</span><span className={`rounded-full border px-2 py-0.5 normal-case ${active.status === 'Online' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>{active.status}</span></div><h3 className="mt-4 font-mono text-lg font-bold text-slate-950">{active.name}</h3><p className="text-sm text-slate-500">{active.type}</p><div className="mt-5 grid grid-cols-2 gap-3 text-xs"><Info label="Management IP" value={active.ip} /><Info label="Latency (RTT)" value={active.status === 'Online' ? '1.1 ms' : '14.6 ms'} /><Info label="CPU / Memory" value="24% / 41%" /><Info label="System Uptime" value="142d 18h" /></div></div><span className="mt-5 border-t pt-4 font-mono text-[11px] text-slate-400">SNMPv3 + NetFlow</span></aside></div>
+    </div>;
 }
+
+function Info({ label, value }: { label: string; value: string }) { return <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-[10px] text-slate-500">{label}</p><p className="mt-1 font-mono text-[11px] font-semibold text-slate-900">{value}</p></div>; }
+
+function FeatureCard({ index, title, copy, icon: Icon, tone, children }: { index: string; title: string; copy: string; icon: typeof Boxes; tone: string; children: React.ReactNode }) { return <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-sm transition hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl sm:p-8"><div><div className="flex items-center justify-between"><span className={`grid size-10 place-items-center rounded-xl border ${tone}`}><Icon size={20} /></span><span className="font-mono text-xs text-slate-400">{index}</span></div><h3 className="mt-5 text-xl font-bold text-slate-950">{title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{copy}</p></div><div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">{children}</div></article>; }
+
+function DashboardPreview({ c }: { c: Copy }) { return <section id="dashboard" className="relative overflow-hidden bg-slate-950 py-20 text-white sm:py-28"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[.2em] text-blue-400">Live Operational Command</p><h2 className="mt-3 text-4xl sm:text-5xl" style={{ fontFamily: SERIF, fontWeight: 600 }}>{c.dashboardTitle}</h2><p className="mt-4 text-slate-400">{c.dashboardCopy}</p></div><div className="mt-10 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[['Total Managed Devices','248','+12 this week'],['Global Avg Latency','4.2 ms','p95: 9.8ms'],['Aggregate Packet Loss','0.02%','SLA < 0.1%'],['Infrastructure Uptime','99.99%','Healthy']].map(([title,value,note]) => <div key={title} className="rounded-xl border border-slate-800 bg-slate-900 p-5"><p className="text-xs text-slate-400">{title}</p><p className="mt-2 font-mono text-3xl font-bold">{value}</p><p className="mt-3 text-xs text-emerald-400">{note}</p></div>)}</div><div className="mt-6 grid gap-6 lg:grid-cols-12"><ChartPanel title="Latency Monitoring (RTT)" className="lg:col-span-7" /><ChartPanel title="Packet Loss & Drops" className="lg:col-span-5" bars /></div></div></div></section>; }
+function ChartPanel({ title, className, bars = false }: { title: string; className: string; bars?: boolean }) { return <div className={`rounded-xl border border-slate-800 bg-slate-900 p-5 ${className}`}><p className="text-sm font-semibold">{title}</p><p className="text-xs text-slate-400">Live telemetry, updated every 10 seconds</p><div className="mt-5 flex h-35 items-end gap-2 border-b border-slate-800 pb-2">{Array.from({ length: 12 }, (_, i) => <i key={i} className={`flex-1 rounded-t ${bars ? (i === 7 ? 'bg-rose-500' : i === 3 || i === 8 ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-blue-500'}`} style={{ height: `${bars ? 15 + ((i * 23) % 80) : 30 + ((i * 17) % 75)}%` }} />)}</div></div>; }
 
 export default function Welcome() {
-    const { auth, currentTeam } = usePage().props;
-    const dashboardUrl = currentTeam ? dashboard(currentTeam.slug) : '/';
-    const mainAction = auth.user ? dashboardUrl : register();
-    return (
-        <>
-            <Head title="TOPOLY — Your Network. One Platform." />
-            <style>{landingCss}</style>
-            <div className="na">
-                <header className="na-header">
-                    <div className="na-wrap na-nav">
-                        <Brand />
-                        <nav className="na-links">
-                            <a href="#home">Home</a>
-                            <a href="#features">Features</a>
-                            <a href="#about">About</a>
-                        </nav>
-                        <div className="na-actions">
-                            {auth.user ? (
-                                <Link className="na-button" href={dashboardUrl}>
-                                    Dashboard
-                                </Link>
-                            ) : (
-                                <>
-                                    <Link className="na-login" href={login()}>
-                                        Login
-                                    </Link>
-                                    <Link
-                                        className="na-button"
-                                        href={register()}
-                                    >
-                                        Get Started
-                                    </Link>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                </header>
-                <main id="home">
-                    <section className="na-hero">
-                        <div className="na-wrap na-hero-grid">
-                            <div>
-                                <div className="na-eyebrow">
-                                    ✦ Enterprise network intelligence
-                                </div>
-                                <h1>
-                                    Your Network.
-                                    <br />
-                                    <span>One Platform.</span>
-                                </h1>
-                                <p className="na-kicker">
-                                    Manage. Visualize. Monitor.
-                                </p>
-                                <p className="na-copy">
-                                    Centralize your network infrastructure
-                                    management, visualize network topology, and
-                                    monitor device availability through one
-                                    unified platform.
-                                </p>
-                                <div className="na-hero-actions">
-                                    <Link
-                                        className="na-button"
-                                        href={mainAction}
-                                    >
-                                        {auth.user
-                                            ? 'Explore Platform'
-                                            : 'Get Started'}{' '}
-                                        <ArrowRight size={16} />
-                                    </Link>
-                                    <a
-                                        className="na-button na-button--secondary"
-                                        href="#features"
-                                    >
-                                        Explore Features
-                                    </a>
-                                </div>
-                                <div className="na-points">
-                                    <span className="na-point">
-                                        Unified visibility
-                                    </span>
-                                    <span className="na-point">
-                                        Operational clarity
-                                    </span>
-                                </div>
-                            </div>
-                            <NetworkMap />
-                        </div>
-                    </section>
-                    <section id="features" className="na-features">
-                        <div className="na-wrap">
-                            <div className="na-section-head">
-                                <div className="na-overline">
-                                    CORE CAPABILITIES
-                                </div>
-                                <h2>
-                                    Everything you need to run your network with
-                                    confidence.
-                                </h2>
-                                <p>
-                                    A clear and practical foundation for network
-                                    operations.
-                                </p>
-                            </div>
-                            <div className="na-cards">
-                                {featureData.map(
-                                    ({ icon: Icon, title, text }) => (
-                                        <article
-                                            className="na-card"
-                                            key={title}
-                                        >
-                                            <div className="na-icon">
-                                                <Icon size={23} />
-                                            </div>
-                                            <h3>{title}</h3>
-                                            <p>{text}</p>
-                                            <span>
-                                                Learn more{' '}
-                                                <ArrowRight size={15} />
-                                            </span>
-                                        </article>
-                                    ),
-                                )}
-                            </div>
-                        </div>
-                    </section>
-                    <section id="about" className="na-about">
-                        <div className="na-wrap na-about-grid">
-                            <div>
-                                <div className="na-overline">
-                                    ABOUT TOPOLY
-                                </div>
-                                <h2>
-                                    A single source of truth for your network.
-                                </h2>
-                            </div>
-                            <p>
-                                Topoly is a centralized platform for
-                                documenting, visualizing, and monitoring network
-                                infrastructure. Give your operations team a
-                                clear, reliable view of every device and
-                                connection—without losing the context that keeps
-                                your network running.
-                            </p>
-                        </div>
-                    </section>
-                </main>
-                <footer className="na-footer">
-                    <div className="na-wrap na-footer-in">
-                        <Brand />
-                        <nav>
-                            <a href="#home">Home</a>
-                            <a href="#features">Features</a>
-                            <a href="#about">About</a>
-                        </nav>
-                        <span>© 2026 Topoly.</span>
-                    </div>
-                </footer>
-            </div>
-        </>
-    );
+    const { auth, currentTeam, locale } = usePage().props;
+    const [mobile, setMobile] = useState(false);
+    const c = copy[locale]; const dashboardUrl = currentTeam ? dashboard(currentTeam.slug) : '/'; const primary = auth.user ? dashboardUrl : register();
+    const features = [
+        ['01 / INVENTORY', 'Network Inventory', 'Maintain a searchable source of truth for every managed asset, IP allocation, and lifecycle record.', Boxes, 'border-blue-100 bg-blue-50 text-blue-700'],
+        ['02 / TOPOLOGY', 'Network Topology', 'Visualize physical and logical dependencies, device links, and operational context.', GitBranch, 'border-emerald-100 bg-emerald-50 text-emerald-700'],
+        ['03 / TELEMETRY', 'Network Monitoring', 'Track ICMP latency, packet loss, availability, and infrastructure performance.', Activity, 'border-indigo-100 bg-indigo-50 text-indigo-700'],
+        ['04 / INCIDENTS', 'Alert Management', 'Prioritize incidents with actionable device context and clear resolution status.', ShieldAlert, 'border-amber-100 bg-amber-50 text-amber-700'],
+    ] as const;
+    return <><Head title="Topoly — Your Network. One Platform." /><style>{`.topo-grid{background-size:40px 40px;background-image:linear-gradient(to right,rgba(226,232,240,.7) 1px,transparent 1px),linear-gradient(to bottom,rgba(226,232,240,.7) 1px,transparent 1px)}@keyframes packetFlow{to{stroke-dashoffset:-32}}.packet{stroke-dasharray:5 9;animation:packetFlow 1.4s linear infinite}`}</style><div className="min-h-screen overflow-x-hidden bg-[#f8f9fa] text-slate-950"><header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#f8f9fa]/85 backdrop-blur-xl"><div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"><Brand /><nav className="hidden items-center gap-8 md:flex">{[[c.platform,'#capabilities'],[c.features,'#dashboard'],[c.solutions,'#benefits'],[c.about,'#workflow']].map(([label, href]) => <a key={href} href={href} className="text-sm font-medium text-slate-600 hover:text-slate-950">{label}</a>)}</nav><div className="flex items-center gap-2 sm:gap-3"><LanguageSelector compact /><Link href={auth.user ? dashboardUrl : login()} className="hidden rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200/60 sm:inline">{auth.user ? 'Dashboard' : c.signIn}</Link><Link href={primary} className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">{auth.user ? 'Dashboard' : c.start}</Link><button className="rounded-lg border border-slate-200 bg-white p-2 md:hidden" onClick={() => setMobile(!mobile)}>{mobile ? <X size={18} /> : <Menu size={18} />}</button></div></div>{mobile && <nav className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">{[[c.platform,'#capabilities'],[c.features,'#dashboard'],[c.solutions,'#benefits'],[c.about,'#workflow']].map(([label, href]) => <a key={href} href={href} onClick={() => setMobile(false)} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">{label}</a>)}</nav>}</header>
+        <main><section className="relative overflow-hidden border-b border-slate-200 bg-slate-50 py-16 topo-grid sm:py-22"><div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mx-auto max-w-3xl text-center"><span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide shadow-sm"><i className="size-2 rounded-full bg-emerald-500" />{c.eyebrow}</span><h1 className="mt-6 text-5xl leading-[1.08] sm:text-6xl lg:text-7xl" style={{ fontFamily: SERIF, fontWeight: 600 }}>{c.headline}</h1><p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">{c.intro}</p><div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"><Link href={primary} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700">{c.start}<ArrowRight size={16} /></Link><a href="#capabilities" className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 hover:bg-slate-50">{c.explore}</a></div></div><div className="mt-14 sm:mt-16"><TopologyPreview /></div></div></section>
+        <section id="capabilities" className="border-b border-slate-200 bg-white py-20 sm:py-28"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[.2em] text-blue-600">{c.capabilities}</p><h2 className="mt-3 text-4xl sm:text-5xl" style={{ fontFamily: SERIF, fontWeight: 600 }}>{c.capabilitiesTitle}</h2><p className="mt-4 text-lg text-slate-600">{c.capabilitiesCopy}</p></div><div className="mt-14 grid gap-8 lg:grid-cols-2">{features.map(([index,title,description,Icon,tone]) => <FeatureCard key={index} index={index} title={title} copy={description} icon={Icon} tone={tone}><div className="divide-y divide-slate-100 p-4 text-xs"><div className="flex items-center justify-between pb-3 font-mono text-slate-600"><span>{title === 'Network Inventory' ? '248 assets indexed' : title === 'Network Topology' ? 'L2/L3 Neighbor Graph' : title === 'Network Monitoring' ? 'WAN uplink telemetry' : 'Live incident feed'}</span><span className="rounded bg-blue-50 px-2 py-1 text-blue-700">Live</span></div><div className="py-3 text-slate-500">{title === 'Alert Management' ? 'AP-FLOOR-03 • Bandwidth threshold exceeded' : 'Operational data, context, and device health in one view.'}</div></div></FeatureCard>)}</div></div></section>
+        <DashboardPreview c={c} />
+        <section id="benefits" className="border-b border-slate-200 bg-slate-50 py-20 sm:py-28"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><p className="text-xs font-semibold uppercase tracking-[.2em] text-blue-600">Why Topoly</p><h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl" style={{ fontFamily: SERIF, fontWeight: 600 }}>Built to replace fragmented spreadsheets and blind spots.</h2><div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{[['Centralized documentation',Boxes],['Real-time visibility',Globe2],['Faster response',Activity],['Connection context',GitBranch]].map(([title,Icon]) => <article key={String(title)} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><span className="grid size-11 place-items-center rounded-xl bg-slate-950 text-white"><Icon size={20} /></span><h3 className="mt-6 text-lg font-bold">{title}</h3><p className="mt-2.5 text-sm leading-relaxed text-slate-600">Clear, trustworthy context for day-to-day network operations and incident response.</p></article>)}</div></div></section>
+        <section id="workflow" className="bg-white py-20 sm:py-28"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-semibold uppercase tracking-[.2em] text-blue-600">{c.workflow}</p><h2 className="mt-3 text-4xl sm:text-5xl" style={{ fontFamily: SERIF, fontWeight: 600 }}>{c.workflowTitle}</h2><p className="mt-4 text-slate-600">{c.workflowCopy}</p></div><div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{[['01','Add network devices'],['02','Map device connections'],['03','Enable monitoring'],['04','Receive and manage alerts']].map(([number,title]) => <article key={number} className="rounded-2xl border border-slate-200 bg-slate-50 p-6"><span className="grid size-10 place-items-center rounded-full bg-slate-950 font-mono text-sm font-bold text-white">{number}</span><h3 className="mt-6 text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">Move from accurate records to live operational intelligence in a clear workflow.</p></article>)}</div></div></section>
+        <section className="bg-slate-50 py-20 sm:py-28"><div className="mx-auto max-w-5xl px-4"><div className="overflow-hidden rounded-3xl bg-slate-950 px-6 py-16 text-center text-white shadow-2xl sm:px-14 sm:py-20"><h2 className="text-4xl sm:text-5xl" style={{ fontFamily: SERIF, fontWeight: 600 }}>{c.cta}</h2><p className="mx-auto mt-5 max-w-2xl text-slate-300">{c.ctaCopy}</p><Link href={primary} className="mt-9 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-7 py-4 text-sm font-semibold shadow-lg shadow-blue-600/25 hover:bg-blue-500">{c.start}<ArrowRight size={16} /></Link></div></div></section></main>
+        <footer className="border-t border-slate-200 bg-white py-14"><div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8"><div><Brand /><p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">{c.footer}</p></div>{[['Product',['Network Inventory','Network Topology','Network Monitoring','Alert Management']],['Resources',['Documentation','API & Webhooks','Topology guides','System status']],['Company',['About','Security','Careers','Privacy policy']]].map(([title, links]) => <div key={String(title)}><h4 className="text-xs font-semibold uppercase tracking-wide">{title}</h4><ul className="mt-4 space-y-2.5 text-sm text-slate-600">{(links as string[]).map((item) => <li key={item}><a href="#" className="hover:text-slate-950">{item}</a></li>)}</ul></div>)}</div><div className="mx-auto mt-12 flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-slate-100 px-4 pt-8 text-xs text-slate-500 sm:px-6 lg:px-8"><span>© 2026 Topoly Inc. All rights reserved.</span><span className="font-mono">SNMPv3 · LLDP / CDP · NetFlow · BGP</span></div></footer>
+    </div></>;
 }

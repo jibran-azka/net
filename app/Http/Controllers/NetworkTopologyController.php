@@ -64,7 +64,9 @@ class NetworkTopologyController extends Controller
         $device = Device::where('user_id', $request->user()->id)->findOrFail($data['device_id']);
         TopologyPosition::updateOrCreate(['user_id' => $request->user()->id, 'device_id' => $device->id], ['position_x' => $data['position_x'], 'position_y' => $data['position_y']]);
 
-        return response()->noContent();
+        // Inertia visits must receive an Inertia response. A 204 response is
+        // interpreted as a failed visit and produces its empty error dialog.
+        return back();
     }
 
     private function validatedLink(Request $request): array

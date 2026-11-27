@@ -20,7 +20,7 @@ class NetworkTopologyTest extends TestCase
         Device::factory()->for(User::factory())->create();
 
         $this->actingAs($user)->get(route('topology.index'))->assertOk()->assertInertia(fn ($page) => $page->has('devices', 1));
-        $this->actingAs($user)->put(route('topology.positions.save'), ['device_id' => $device->id, 'position_x' => 125.5, 'position_y' => 240])->assertNoContent();
+        $this->actingAs($user)->put(route('topology.positions.save'), ['device_id' => $device->id, 'position_x' => 125.5, 'position_y' => 240])->assertRedirect();
         $this->assertDatabaseHas('topology_positions', ['user_id' => $user->id, 'device_id' => $device->id]);
     }
 

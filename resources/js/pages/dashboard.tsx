@@ -70,7 +70,7 @@ type Props = {
 const SERIF = "'Playfair Display', Georgia, serif";
 const BLUE = "#1d4ed8";
 const TRACK = "#e2e8f0";
-const CARD = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
+const CARD = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm";
 // Blue ramp shared by every chart so that all series read as one system.
 const SHADES = [
     "#1e3a8a",
@@ -239,7 +239,7 @@ function EmptyChart() {
 
 function LatencyChart({ data }: { data: (Result & { time: string })[] }) {
     return (
-        <div className="h-60">
+        <div className="h-44">
             {data.length ? (
                 <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
@@ -306,7 +306,7 @@ function LatencyChart({ data }: { data: (Result & { time: string })[] }) {
 
 function PacketLossChart({ data }: { data: (Result & { time: string })[] }) {
     return (
-        <div className="h-60">
+        <div className="h-44">
             {data.length ? (
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart
@@ -499,8 +499,8 @@ export default function Dashboard({
                 onOpenChange={setShowInvitations}
             />
 
-            <main className="min-h-0 flex-1 bg-slate-50 p-4 pb-12 text-slate-900 md:p-8">
-                <div className="space-y-6">
+            <main className="min-h-0 flex-1 bg-slate-50 p-4 pb-8 text-slate-900 md:p-5">
+                <div className="space-y-4">
                     <header className="flex flex-wrap items-end justify-between gap-4">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-700">
@@ -544,7 +544,7 @@ export default function Dashboard({
                         </div>
                     </header>
 
-                    <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+                    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                         <MetricCard
                             title="Total Devices"
                             value={overview.total}
@@ -582,7 +582,7 @@ export default function Dashboard({
                         />
                     </section>
 
-                    <section className="grid gap-5 2xl:grid-cols-2">
+                    <section className="grid gap-4 xl:grid-cols-2">
                         <div className={`${CARD} min-w-0`}>
                             <ChartHeader
                                 title="Latency History"
@@ -599,7 +599,7 @@ export default function Dashboard({
                         </div>
                     </section>
 
-                    <section className="grid gap-5 2xl:grid-cols-[1fr_1.2fr]">
+                    <section className="grid gap-4 xl:grid-cols-[1fr_1.2fr]">
                         <div className={CARD}>
                             <ChartHeader
                                 title="Availability"
@@ -656,7 +656,7 @@ export default function Dashboard({
                         </div>
                     </section>
 
-                    <section className="grid gap-5 2xl:grid-cols-[1.45fr_1fr]">
+                    <section className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
                         <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                             <div className="px-6 pt-6">
                                 <PanelHeader

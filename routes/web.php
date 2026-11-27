@@ -8,11 +8,13 @@ use App\Http\Controllers\NetworkTopologyController;
 use App\Http\Controllers\NetworkMonitoringController;
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+Route::patch('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::prefix('{current_team}')
     ->middleware(['auth', EnsureTeamMembership::class])
