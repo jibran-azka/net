@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     Boxes,
     CheckCircle2,
@@ -9,6 +9,8 @@ import {
     Search,
     Wrench,
 } from 'lucide-react';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type Device = {
     id: number;
@@ -17,7 +19,7 @@ type Device = {
     device_type: string;
     vendor: string | null;
     model: string | null;
-    location: string | null;
+    template: { id: number; name: string } | null;
     lifecycle_status: string;
 };
 type Pagination = {
@@ -32,7 +34,6 @@ type Summary = {
     active: number;
     maintenance: number;
     deviceTypes: number;
-    locations: number;
 };
 const SERIF = "'Playfair Display', Georgia, serif";
 const CARD = 'rounded-2xl border border-slate-200 bg-white shadow-sm';
@@ -87,6 +88,7 @@ export default function Index({
     filters,
     deviceTypes,
     statuses,
+    templates,
     total,
     summary,
 }: {
@@ -94,9 +96,12 @@ export default function Index({
     filters: Record<string, string | undefined>;
     deviceTypes: string[];
     statuses: string[];
+    templates: Array<{ id: number; name: string }>;
     total: number;
     summary: Summary;
 }) {
+    const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+    const templateForm = useForm({ name: '' });
     const update = (key: string, value: string) =>
         router.get(
             '/devices',
@@ -134,12 +139,39 @@ export default function Index({
                                 device.
                             </p>
                         </div>
-                        <Link
-                            href="/devices/create"
-                            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-700/20 transition hover:bg-blue-800"
-                        >
-                            <Plus size={17} /> Add device
-                        </Link>
+                        <div className="flex items-center gap-2">
+                            <select
+                                value={filters.device_template_id ?? ''}
+                                onChange={(event) =>
+                                    update(
+                                        'device_template_id',
+                                        event.target.value,
+                                    )
+                                }
+                                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 shadow-sm"
+                                aria-label="Filter inventory by template"
+                            >
+                                <option value="">All templates</option>
+                                {templates.map((template) => (
+                                    <option key={template.id} value={template.id}>
+                                        {template.name}
+                                    </option>
+                                ))}
+                            </select>
+                            <button
+                                type="button"
+                                onClick={() => setTemplateDialogOpen(true)}
+                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100"
+                            >
+                                <Plus size={17} /> Create template
+                            </button>
+                            <Link
+                                href="/devices/create"
+                                className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-700/20 transition hover:bg-blue-800"
+                            >
+                                <Plus size={17} /> Add device
+                            </Link>
+                        </div>
                     </header>
                     <section className="grid grid-cols-1 gap-5 md:grid-cols-4">
                         <Metric
@@ -241,14 +273,6 @@ export default function Index({
                                 ))}
                             </select>
                             <div className="flex gap-2">
-                                <input
-                                    value={filters.location ?? ''}
-                                    onChange={(e) =>
-                                        update('location', e.target.value)
-                                    }
-                                    placeholder="Filter location"
-                                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
-                                />
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -304,9 +328,9 @@ export default function Index({
                                                             .join(' · ')}
                                                     </span>
                                                 )}
-                                                {device.location && (
+                                                {device.template && (
                                                     <span className="rounded-md bg-slate-50 px-2 py-1">
-                                                        {device.location}
+                                                        {device.template.name}
                                                     </span>
                                                 )}
                                             </div>
@@ -349,7 +373,7 @@ export default function Index({
                                             'Hostname',
                                             'Type',
                                             'Vendor / model',
-                                            'Location',
+                                            'Template',
                                             'Lifecycle',
                                             '',
                                         ].map((heading) => (
@@ -406,7 +430,7 @@ export default function Index({
                                                         )}
                                                     </td>
                                                     <td className="px-5 py-4 text-slate-600">
-                                                        {device.location ?? '—'}
+                                                        {device.template?.name ?? '—'}
                                                     </td>
                                                     <td className="px-5 py-4">
                                                         <span
@@ -502,6 +526,28 @@ export default function Index({
                     </section>
                 </div>
             </main>
+            <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
+                <DialogContent className="max-w-sm border-slate-200 bg-white">
+                    <DialogHeader>
+                        <DialogTitle>Create template</DialogTitle>
+                        <DialogDescription>Name the building or site for this template.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={(event) => {
+                        event.preventDefault();
+                        templateForm.post('/device-templates', { onSuccess: () => { templateForm.reset(); setTemplateDialogOpen(false); } });
+                    }} className="space-y-4">
+                        <div>
+                            <label className="mb-2 block text-sm font-semibold text-slate-800">Template name</label>
+                            <input autoFocus value={templateForm.data.name} onChange={(event) => templateForm.setData('name', event.target.value)} placeholder="e.g. Jakarta HQ" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+                            {templateForm.errors.name && <p className="mt-1 text-sm text-rose-600">{templateForm.errors.name}</p>}
+                        </div>
+                        <DialogFooter>
+                            <button type="button" onClick={() => setTemplateDialogOpen(false)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600">Cancel</button>
+                            <button disabled={templateForm.processing} className="rounded-xl bg-blue-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Create</button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

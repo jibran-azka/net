@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Device;
 use App\Models\DeviceLink;
+use App\Models\DeviceTemplate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -17,7 +18,7 @@ class DeviceController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
             'device_type' => ['nullable', Rule::in($this->deviceTypes())],
             'lifecycle_status' => ['nullable', Rule::in($this->statuses())],
-            'location' => ['nullable', 'string', 'max:255'],
+            'device_template_id' => ['nullable', 'integer', Rule::exists('device_templates', 'id')->where('user_id', auth()->id())],
             'sort' => ['nullable', Rule::in(['name', 'created_at'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ]);
@@ -34,28 +35,51 @@ class DeviceController extends Controller
             })
             ->when($filters['device_type'] ?? null, fn ($query, $type) => $query->where('device_type', $type))
             ->when($filters['lifecycle_status'] ?? null, fn ($query, $status) => $query->where('lifecycle_status', $status))
-            ->when($filters['location'] ?? null, fn ($query, $location) => $query->where('location', 'like', "%{$location}%"))
+            ->when($filters['device_template_id'] ?? null, fn ($query, $templateId) => $query->where('device_template_id', $templateId))
+            ->with('template:id,name')
             ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc')
             ->paginate(10);
 
         return Inertia::render('Devices/Index', [
             'devices' => $devices,
             'filters' => $filters,
-            'deviceTypes' => $this->deviceTypes(),
-            'statuses' => $this->statuses(),
+            // Keep inventory filters focused: only offer values represented in
+            // this user's inventory, rather than every supported enum value.
+            'deviceTypes' => (clone $inventory)
+                ->distinct()
+                ->orderBy('device_type')
+                ->pluck('device_type')
+                ->values()
+                ->all(),
+            'statuses' => (clone $inventory)
+                ->distinct()
+                ->orderBy('lifecycle_status')
+                ->pluck('lifecycle_status')
+                ->values()
+                ->all(),
+            'templates' => DeviceTemplate::query()
+                ->where('user_id', auth()->id())
+                ->orderBy('name')
+                ->get(['id', 'name']),
             'total' => $inventory->count(),
             'summary' => [
                 'active' => (clone $inventory)->where('lifecycle_status', 'active')->count(),
                 'maintenance' => (clone $inventory)->where('lifecycle_status', 'maintenance')->count(),
                 'deviceTypes' => (clone $inventory)->distinct('device_type')->count('device_type'),
-                'locations' => (clone $inventory)->whereNotNull('location')->distinct('location')->count('location'),
             ],
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('Devices/Create', ['deviceTypes' => $this->deviceTypes(), 'statuses' => $this->statuses()]);
+        return Inertia::render('Devices/Create', [
+            'deviceTypes' => $this->deviceTypes(),
+            'statuses' => $this->statuses(),
+            'templates' => DeviceTemplate::query()
+                ->where('user_id', auth()->id())
+                ->orderBy('name')
+                ->get(['id', 'name']),
+        ]);
     }
 
     public function store(Request $request)
@@ -89,6 +113,10 @@ class DeviceController extends Controller
             'device' => $device->load(['ipAddresses', 'interfaces']),
             'deviceTypes' => $this->deviceTypes(),
             'statuses' => $this->statuses(),
+            'templates' => DeviceTemplate::query()
+                ->where('user_id', auth()->id())
+                ->orderBy('name')
+                ->get(['id', 'name']),
         ]);
     }
 
@@ -116,9 +144,10 @@ class DeviceController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:255'], 'hostname' => ['nullable', 'string', 'max:255'],
+            'device_template_id' => ['nullable', 'integer', Rule::exists('device_templates', 'id')->where('user_id', auth()->id())],
             'device_type' => ['required', Rule::in($this->deviceTypes())], 'vendor' => ['nullable', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'], 'serial_number' => ['nullable', 'string', 'max:255'],
-            'mac_address' => ['nullable', 'regex:/^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/'], 'location' => ['nullable', 'string', 'max:255'],
+            'mac_address' => ['nullable', 'regex:/^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/'],
             'lifecycle_status' => ['required', Rule::in($this->statuses())], 'description' => ['nullable', 'string'],
         ]);
     }

@@ -523,9 +523,13 @@ function DraggableConnectionDialog({
 function TopologyCanvas({
     devices,
     links,
+    templates,
+    selectedTemplate,
 }: {
     devices: Device[];
     links: DeviceLink[];
+    templates: Array<{ id: number; name: string }>;
+    selectedTemplate: number | null;
 }) {
     const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
     const [selectedLink, setSelectedLink] = useState<DeviceLink | null>(null);
@@ -675,6 +679,25 @@ function TopologyCanvas({
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
+                        <select
+                            value={selectedTemplate ?? ''}
+                            onChange={(event) =>
+                                router.get(
+                                    '/network-topology',
+                                    { template: event.target.value || undefined },
+                                    { replace: true },
+                                )
+                            }
+                            className="hidden rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm sm:block"
+                            aria-label="Filter topology by template"
+                        >
+                            <option value="">All templates</option>
+                            {templates.map((template) => (
+                                <option key={template.id} value={template.id}>
+                                    {template.name}
+                                </option>
+                            ))}
+                        </select>
                         <span className="hidden rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm sm:inline-flex">
                             <GitBranch
                                 size={15}
@@ -913,6 +936,8 @@ function TopologyCanvas({
 export default function Topology(props: {
     devices: Device[];
     links: DeviceLink[];
+    templates: Array<{ id: number; name: string }>;
+    selectedTemplate: number | null;
 }) {
     return (
         <ReactFlowProvider>

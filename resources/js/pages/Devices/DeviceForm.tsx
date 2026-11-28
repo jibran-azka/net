@@ -9,20 +9,27 @@ export type DeviceValues = {
     model: string;
     serial_number: string;
     mac_address: string;
-    location: string;
+    device_template_id: number | null;
     lifecycle_status: string;
     description: string;
+};
+
+export type DeviceTemplate = {
+    id: number;
+    name: string;
 };
 
 export default function DeviceForm({
     device,
     deviceTypes,
     statuses,
+    templates = [],
     method = 'post',
 }: {
     device: DeviceValues & { id?: number };
     deviceTypes: string[];
     statuses: string[];
+    templates?: DeviceTemplate[];
     method?: 'post' | 'put';
 }) {
     const form = useForm(device);
@@ -41,8 +48,13 @@ export default function DeviceForm({
         ['model', 'Model'],
         ['serial_number', 'Serial Number'],
         ['mac_address', 'MAC Address'],
-        ['location', 'Location'],
     ];
+    const applyTemplate = (templateId: string) => {
+        form.setData((data) => ({
+            ...data,
+            device_template_id: templateId ? Number(templateId) : null,
+        }));
+    };
     return (
         <form
             onSubmit={submit}
@@ -70,6 +82,26 @@ export default function DeviceForm({
             </div>
             <div className="space-y-6 p-5 md:p-6">
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    <div>
+                        <label className="mb-2 block text-sm font-bold text-slate-800">
+                            Template
+                        </label>
+                        <select
+                            value={form.data.device_template_id ?? ''}
+                            onChange={(e) => applyTemplate(e.target.value)}
+                            className="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm transition outline-none hover:border-slate-400 focus:border-blue-600 focus:ring-3 focus:ring-blue-100"
+                        >
+                            <option value="">No template</option>
+                            {templates.map((template) => (
+                                <option key={template.id} value={template.id}>
+                                    {template.name}
+                                </option>
+                            ))}
+                        </select>
+                        <p className="mt-1 text-xs text-slate-500">
+                            Use this to group devices by building or site.
+                        </p>
+                    </div>
                     {fields.map(([key, label]) => (
                         <div key={key}>
                             <label className="mb-2 block text-sm font-bold text-slate-800">
@@ -85,7 +117,7 @@ export default function DeviceForm({
                             <input
                                 className="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm transition outline-none hover:border-slate-400 focus:border-blue-600 focus:ring-3 focus:ring-blue-100"
                                 required={key === 'name'}
-                                value={form.data[key]}
+                                value={form.data[key] ?? ''}
                                 onChange={(e) =>
                                     form.setData(key, e.target.value)
                                 }
@@ -93,6 +125,11 @@ export default function DeviceForm({
                             {form.errors[key] && (
                                 <p className="mt-1 text-sm text-red-600">
                                     {form.errors[key]}
+                                </p>
+                            )}
+                            {key === 'mac_address' && (
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Required if this device will be monitored.
                                 </p>
                             )}
                         </div>

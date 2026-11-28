@@ -162,10 +162,12 @@ export default function Edit({
     device,
     deviceTypes,
     statuses,
+    templates,
 }: {
     device: EditableDevice;
     deviceTypes: string[];
     statuses: string[];
+    templates: Array<{ id: number; name: string }>;
 }) {
     return (
         <>
@@ -212,6 +214,7 @@ export default function Edit({
                         device={device}
                         deviceTypes={deviceTypes}
                         statuses={statuses}
+                        templates={templates}
                         method="put"
                     />
                     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

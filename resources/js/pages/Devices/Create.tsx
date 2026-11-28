@@ -5,9 +5,14 @@ import DeviceForm from './DeviceForm';
 export default function Create({
     deviceTypes,
     statuses,
+    templates,
 }: {
     deviceTypes: string[];
     statuses: string[];
+    templates: Array<{
+        id: number;
+        name: string;
+    }>;
 }) {
     return (
         <>
@@ -59,12 +64,13 @@ export default function Create({
                             model: '',
                             serial_number: '',
                             mac_address: '',
-                            location: '',
+                            device_template_id: null,
                             lifecycle_status: 'active',
                             description: '',
                         }}
                         deviceTypes={deviceTypes}
                         statuses={statuses}
+                        templates={templates}
                     />
                 </div>
             </main>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\DeviceInterfaceController;
+use App\Http\Controllers\DeviceTemplateController;
 use App\Http\Controllers\IpAddressController;
 use App\Http\Controllers\NetworkTopologyController;
 use App\Http\Controllers\NetworkMonitoringController;
@@ -17,12 +18,12 @@ Route::inertia('/', 'welcome')->name('home');
 Route::patch('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::prefix('{current_team}')
-    ->middleware(['auth', EnsureTeamMembership::class])
+    ->middleware(['auth', 'verified', EnsureTeamMembership::class])
     ->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
     });
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/network-monitoring', [NetworkMonitoringController::class, 'index'])->name('monitoring.index');
     Route::get('/alerts', [AlertController::class, 'index'])->name('alerts.index');
     Route::patch('/alerts/{alert}/acknowledge', [AlertController::class, 'acknowledge'])->name('alerts.acknowledge');
@@ -41,7 +42,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
 });
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/devices', [DeviceController::class, 'index'])
         ->name('devices.index');
 
@@ -50,6 +51,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/devices/create', [DeviceController::class, 'create'])
         ->name('devices.create');
+    Route::post('/device-templates', [DeviceTemplateController::class, 'store'])->name('device-templates.store');
     Route::get('/devices/{device}', [DeviceController::class, 'show'])
         ->name('devices.show');
     Route::get('/devices/{device}/edit', [DeviceController::class, 'edit'])->name('devices.edit');

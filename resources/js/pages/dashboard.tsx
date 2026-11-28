@@ -7,7 +7,6 @@ import {
     Clock3,
     Gauge,
     Layers,
-    MoreHorizontal,
     Server,
     TriangleAlert,
     XCircle,
@@ -128,10 +127,6 @@ function StatusBadge({ status }: { status: string }) {
     );
 }
 
-function MoreMenu() {
-    return <MoreHorizontal size={18} className="shrink-0 text-slate-400" />;
-}
-
 function MetricCard({
     title,
     value,
@@ -186,7 +181,6 @@ function ChartHeader({
                     {description}
                 </p>
             </div>
-            <MoreMenu />
         </div>
     );
 }
@@ -218,7 +212,6 @@ function PanelHeader({
                     </p>
                 </div>
             </div>
-            <MoreMenu />
         </div>
     );
 }
@@ -685,7 +678,6 @@ export default function Dashboard({
                                                 <th className="py-3 pr-6 font-medium">
                                                     Last Checked
                                                 </th>
-                                                <th className="w-10 py-3 pr-4" />
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -727,9 +719,6 @@ export default function Dashboard({
                                                         {dateTime(
                                                             device.checkedAt,
                                                         )}
-                                                    </td>
-                                                    <td className="py-4 pr-4">
-                                                        <MoreMenu />
                                                     </td>
                                                 </tr>
                                             ))}

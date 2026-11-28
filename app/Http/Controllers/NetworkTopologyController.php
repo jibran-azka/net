@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Device;
 use App\Models\DeviceInterface;
 use App\Models\DeviceLink;
+use App\Models\DeviceTemplate;
 use App\Models\TopologyPosition;
 use Illuminate\Http\Request;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -17,18 +18,27 @@ class NetworkTopologyController extends Controller
     public function index(Request $request)
     {
         $userId = $request->user()->id;
-        $devices = Device::query()->where('user_id', $userId)->with([
+        $templateId = $request->validate([
+            'template' => ['nullable', 'integer', Rule::exists('device_templates', 'id')->where('user_id', $userId)],
+        ])['template'] ?? null;
+        $templateId = $templateId === null ? null : (int) $templateId;
+        $devices = Device::query()->where('user_id', $userId)->when($templateId, fn ($query) => $query->where('device_template_id', $templateId))->with([
             'ipAddresses',
             'interfaces',
             'latestMonitoringResult:id,device_id,status,latency,checked_at',
             'topologyPositions' => fn ($query) => $query->where('user_id', $userId),
         ])->orderBy('name')->get();
         $links = DeviceLink::query()->with(['sourceInterface.device', 'targetInterface.device'])
-            ->whereHas('sourceInterface.device', fn ($query) => $query->where('user_id', $userId))
-            ->whereHas('targetInterface.device', fn ($query) => $query->where('user_id', $userId))
+            ->whereHas('sourceInterface.device', fn ($query) => $query->where('user_id', $userId)->when($templateId, fn ($query) => $query->where('device_template_id', $templateId)))
+            ->whereHas('targetInterface.device', fn ($query) => $query->where('user_id', $userId)->when($templateId, fn ($query) => $query->where('device_template_id', $templateId)))
             ->get();
 
-        return Inertia::render('Topology/Index', compact('devices', 'links'));
+        return Inertia::render('Topology/Index', [
+            'devices' => $devices,
+            'links' => $links,
+            'templates' => DeviceTemplate::query()->where('user_id', $userId)->orderBy('name')->get(['id', 'name']),
+            'selectedTemplate' => $templateId,
+        ]);
     }
 
     public function storeLink(Request $request)

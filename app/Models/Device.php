@@ -14,6 +14,7 @@ class Device extends Model
 
     protected $fillable = [
         'user_id',
+        'device_template_id',
         'name',
         'hostname',
         'device_type',
@@ -51,6 +52,11 @@ class Device extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(DeviceTemplate::class, 'device_template_id');
     }
 
     public function interfaces(): HasMany

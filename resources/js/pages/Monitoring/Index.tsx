@@ -9,7 +9,9 @@ import {
     Server,
     XCircle,
 } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type Result = {
     status: string;
@@ -155,12 +157,18 @@ export default function Monitoring({
     devices,
     summary,
     chartResults,
+    templates,
+    selectedTemplate,
 }: {
     devices: Device[];
     summary: { monitored: number; online: number; offline: number };
     chartResults: Result[];
+    templates: Array<{ id: number; name: string }>;
+    selectedTemplate: number | null;
 }) {
     const [search, setSearch] = useState('');
+    const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+    const templateForm = useForm({ name: '' });
     const filtered = useMemo(
         () =>
             devices.filter((device) =>
@@ -223,6 +231,32 @@ export default function Monitoring({
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
+                        <select
+                            value={selectedTemplate ?? ''}
+                            onChange={(event) =>
+                                router.get(
+                                    '/network-monitoring',
+                                    { template: event.target.value || undefined },
+                                    { replace: true },
+                                )
+                            }
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 shadow-sm"
+                            aria-label="Filter monitoring by template"
+                        >
+                            <option value="">All templates</option>
+                            {templates.map((template) => (
+                                <option key={template.id} value={template.id}>
+                                    {template.name}
+                                </option>
+                            ))}
+                        </select>
+                        <button
+                            type="button"
+                            onClick={() => setTemplateDialogOpen(true)}
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                        >
+                            Create template
+                        </button>
                         <button
                             onClick={refresh}
                             className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition hover:bg-slate-50"
@@ -427,6 +461,28 @@ export default function Monitoring({
                     </div>
                 </section>
             </main>
+            <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
+                <DialogContent className="max-w-sm border-slate-200 bg-white">
+                    <DialogHeader>
+                        <DialogTitle>Create template</DialogTitle>
+                        <DialogDescription>Name the building or site for this template.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={(event) => {
+                        event.preventDefault();
+                        templateForm.post('/device-templates', { onSuccess: () => { templateForm.reset(); setTemplateDialogOpen(false); } });
+                    }} className="space-y-4">
+                        <div>
+                            <label className="mb-2 block text-sm font-semibold text-slate-800">Template name</label>
+                            <input autoFocus value={templateForm.data.name} onChange={(event) => templateForm.setData('name', event.target.value)} placeholder="e.g. Jakarta HQ" className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+                            {templateForm.errors.name && <p className="mt-1 text-sm text-rose-600">{templateForm.errors.name}</p>}
+                        </div>
+                        <DialogFooter>
+                            <button type="button" onClick={() => setTemplateDialogOpen(false)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600">Cancel</button>
+                            <button disabled={templateForm.processing} className="rounded-xl bg-blue-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Create</button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }
